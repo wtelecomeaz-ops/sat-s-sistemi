@@ -548,7 +548,8 @@ async function readPhoto(photo) {
   try {
     const body = new URLSearchParams({ acar: set.key, emr: "ocr", sekil: photo.split(",")[1] });
     const r = await fetch(set.url, { method: "POST", body });
-    const j = JSON.parse(await r.text());
+    const t = await r.text(); let j;
+    try { j = JSON.parse(t); } catch (_) { throw new Error(t.slice(0, 80)); }
     if (!j.ok) throw new Error(j.xeta || "oxunmadı");
     const f = parseOcr(j.metn);
     const map = { mehsul: "[name=mehsul]", modelkod: "#modelkod", imei1: "#imei1", imei2: "#imei2", ad: "[name=ad]", fin: "[name=fin]" };
@@ -562,7 +563,7 @@ async function readPhoto(photo) {
     const names = { modelkod: "model kodu", mehsul: "model", imei1: "IMEI 1", imei2: "IMEI 2", ad: "ad", fin: "FİN" };
     if (filled.length) { h.className = "hint ok"; h.textContent = "✓ Dolduruldu: " + filled.map((k) => names[k]).join(", ") + " — sarı xanaları yoxla"; }
     else { h.className = "hint bad"; h.textContent = "Şəkildən məlumat oxunmadı. Xanaları əllə doldur və ya daha aydın çək."; }
-  } catch (e) { h.className = "hint bad"; h.textContent = "Avtomatik oxuma alınmadı, xanaları əllə doldur."; }
+  } catch (e) { h.className = "hint bad"; h.textContent = "Avtomatik oxuma alınmadı (" + (e && e.message ? e.message : "xəta") + "), xanaları əllə doldur."; }
 }
 document.addEventListener("input", (e) => { if (e.target.classList && e.target.classList.contains("auto")) e.target.classList.remove("auto"); });
 function clearIds() {
@@ -572,6 +573,8 @@ function clearIds() {
 
 // Ayarlar
 const set = Object.assign({ url: "", key: "", wa: "", waOn: true, waFin: false }, store.get("ayarlar", {}));
+const DEF_URL = "https://script.google.com/macros/s/AKfycbypjApBUtchWI2FrFzZKwD10Hzw_Ek6uotrlAYRNQ2dvs13G97PNnIDQiqrIxdHTX_y/exec", DEF_KEY = "wtel-7Q4m";
+set.url = DEF_URL; set.key = DEF_KEY; // telefonda köhnə/səhv saxlanmış link və açar istifadə olunmasın
 $("#url").value = set.url; $("#key").value = set.key;
 $("#wa").value = set.wa; $("#waOn").checked = set.waOn; $("#waFin").checked = set.waFin;
 if (!set.url) $("#settings").style.display = "block";
@@ -585,8 +588,13 @@ $("#saveSet").addEventListener("click", () => {
 // İşçilər: ad seçiləndə nömrə avtomatik düşür.
 // Yeni işçi üçün buraya bir sətir əlavə et: { ad: "Ad", nomre: "0xx-xxx-xx-xx" },
 const ISCILER = [
-  { ad: "Elvin", nomre: "077-383-22-52" },
-  { ad: "Şahmar", nomre: "051-337-18-18" },
+  { ad: "Elvin Həsənov", nomre: "077-383-22-52" },
+  { ad: "Şahmar Abdullayev", nomre: "051-337-18-18" },
+  { ad: "Nərmin Abdullayeva", nomre: "" },
+  { ad: "Orxan Abdullayev", nomre: "" },
+  { ad: "Nərmin Şahbazova", nomre: "" },
+  { ad: "Murad Talıbov", nomre: "" },
+  { ad: "Elvina Abdullayeva", nomre: "" },
 ];
 function drawIsc() {
   const sel = $("#satSec"), cur = sel.value || store.get("sonSatici", "");
@@ -597,7 +605,7 @@ function drawIsc() {
 }
 function fillNom() {
   const x = ISCILER.find((y) => y.ad === $("#satSec").value);
-  $("#satNom").value = x ? fmt994(x.nomre) : "";
+  $("#satNom").value = x && x.nomre ? fmt994(x.nomre) : "";
 }
 $("#satSec").addEventListener("change", () => { fillNom(); store.set("sonSatici", $("#satSec").value); });
 drawIsc();
