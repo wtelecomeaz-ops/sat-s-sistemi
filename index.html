@@ -64,6 +64,12 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .seg{display:flex;background:#EEF2F8;border-radius:14px;padding:4px;gap:4px;margin-top:8px}
 .seg button{flex:1;border:0;background:none;border-radius:11px;padding:10px;font:inherit;font-weight:700;font-size:15px;color:var(--mute)}
 .seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(14,22,38,.15)}
+.prow{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.prow input,.prow select{padding:11px 10px;font-size:15px}
+.prow .am{flex:0 0 92px}.prow select{flex:1;min-width:120px}.prow .ex{flex:1 1 100%}
+.prow .x{flex:0 0 38px;height:42px;border:0;border-radius:12px;background:#FEE4E2;color:var(--warn);font-size:18px;font-weight:800}
+.addbtn{margin-top:10px;width:100%;border:1.5px dashed #B2C3E8;background:#F5F8FF;color:var(--acc);border-radius:14px;padding:11px;font:inherit;font-weight:700;font-size:14.5px}
+.sum{margin-top:8px;font-size:13.5px;font-weight:600;color:var(--mute)}
 .used{margin-top:10px;padding:12px;border-radius:16px;background:#FFF8EC;border:1.5px solid #FEDF89}
 /* borc */
 .sw{display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px}
@@ -137,7 +143,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     <div class="logo"><div class="w">W</div><div>telecom <small>· satış</small><div class="dots"><i style="background:#2E6BF0"></i><i style="background:#F04438"></i><i style="background:#F79009"></i><i style="background:#12B76A"></i><i style="background:#7A5AF8"></i></div></div></div>
     <button class="gear" id="gearBtn" type="button" aria-label="Ayarlar">⚙</button>
   </div>
-  <div class="slabel">Satıcı <span style="float:right;opacity:.7;text-transform:none;letter-spacing:0">v 15.12 · 5</span></div>
+  <div class="slabel">Satıcı <span style="float:right;opacity:.7;text-transform:none;letter-spacing:0">v 15.12 · 6</span></div>
   <div class="sellers" id="sellers"></div>
 </header>
 
@@ -211,8 +217,9 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
   <div id="kartWrap" class="hide"><label>Kimin kartına atdı?</label><input name="kartsahibi" id="kartsahibi" list="kartList" placeholder="Kart sahibinin adı"><datalist id="kartList"></datalist></div>
   <div class="row">
     <div><label>Qiymət (₼)</label><input name="qiymet" id="qiymet" inputmode="decimal" placeholder="0"></div>
-    <div id="ilkWrap" class="hide"><label>İlkin ödəniş nağd (₼)</label><input name="ilkin" id="ilkin" inputmode="decimal" placeholder="0"></div>
   </div>
+  <div id="parts"></div>
+  <button type="button" class="addbtn" id="addPart">+ İkinci ödəniş (nağd + kart, barter)</button>
   <div class="hint" id="h_ilk"></div>
   <label>Qeyd</label>
   <textarea name="qeyd" rows="2"></textarea>
@@ -231,6 +238,14 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     <label>Borc qeydi</label>
     <input name="borcqeyd" placeholder="Məsələn: maaş günü ödəyəcək">
   </div>
+</div>
+
+<div class="card">
+  <div class="ch"><b>5</b><h2>Aksesuar və çatdırılma</h2><span class="tag" id="tagAks">yoxdur</span></div>
+  <div class="pills" id="aksPills"></div>
+  <div id="aks"></div>
+  <label class="sw" style="margin-top:14px;color:var(--ink)"><input type="checkbox" id="catVar"><span class="tr"></span>Çatdırılma / kargo var</label>
+  <div id="catSah" class="hide"><div class="row"><div style="flex:0 0 110px"><label>Haqqı (₼)</label><input id="catHaq" inputmode="decimal" placeholder="0"></div><div><label>Kargo / ünvan</label><input id="catYer" placeholder="Məs. Surət kargo, Şərur filialı"></div></div></div>
 </div>
 
 <div class="card hist"><div class="ch"><b>🕘</b><h2>Son göndərilənlər</h2></div><div id="hist"><small>Hələ heç nə yoxdur</small></div></div>
@@ -743,6 +758,7 @@ const ISCILER = [
   { ad: "Nərmin Şahbazova", nomre: "" },
   { ad: "Murad Talıbov", nomre: "" },
   { ad: "Elvina Abdullayeva", nomre: "" },
+  { ad: "Xəyalə Həsənova", nomre: "" },
 ];
 const AVC = ["#2E6BF0", "#F04438", "#F79009", "#12B76A", "#7A5AF8", "#0BA5EC", "#EE46BC"];
 function drawIsc() {
@@ -773,19 +789,42 @@ const PESIN = ["Nağd", "Kart (POS terminal)", "Köçürmə", "Karta atdı"];
 function odChange() {
   const n = PESIN.includes($("#odenis").value), ka = $("#odenis").value === "Karta atdı";
   $("#kartWrap").classList.toggle("hide", !ka); $("#kartsahibi").required = ka; if (!ka) $("#kartsahibi").value = "";
-  $("#mudWrap").classList.toggle("hide", n); $("#ilkWrap").classList.toggle("hide", n);
-  if (n) { $("#muddet").value = "—"; $("#ilkin").value = ""; }
+  $("#mudWrap").classList.toggle("hide", n);
+  if (n) $("#muddet").value = "—";
   ilkCalc();
 }
 const num = (v) => parseFloat(String(v || "").replace(",", "."));
-function ilkCalc() {
-  const q = num($("#qiymet").value), i = num($("#ilkin").value), h = $("#h_ilk");
-  if (isNaN(i) || i <= 0 || $("#ilkWrap").classList.contains("hide")) { h.textContent = ""; return; }
-  if (!isNaN(q) && i >= q) { h.className = "hint bad"; h.textContent = "İlkin ödəniş qiymətdən çox ola bilməz"; return; }
-  h.className = "hint ok"; h.textContent = "Kartla / kreditlə qalan: " + (isNaN(q) ? "—" : +(q - i).toFixed(2) + " ₼");
+const fmtM = (n) => +(+n).toFixed(2) + " ₼";
+// ---- Əlavə ödəniş hissələri (qrupda: "1720 nağd + 930 kart", "1000 barter", "800 karta + 2650 3 aya")
+const PART_TYPES = ["Nağd", "Kart (POS terminal)", "Karta atdı", "Köçürmə", "Barter (telefon)", "BirKart", "TamKart (ABB)", "ABB Daxili", "BirBank Daxili", "BolKart"];
+function addRow(box, html) { const d = document.createElement("div"); d.className = "prow"; d.innerHTML = html; box.append(d); d.querySelector(".x").onclick = () => { d.remove(); ilkCalc(); aksTag(); }; d.addEventListener("input", () => { ilkCalc(); aksTag(); }); d.addEventListener("change", () => { if (box.id === "parts") partEx(d); ilkCalc(); aksTag(); }); return d; }
+function partEx(d) {
+  const t = d.querySelector("select").value, ex = d.querySelector(".ex");
+  const need = t === "Karta atdı" ? "Kimin kartına?" : t === "Barter (telefon)" ? "Hansı telefon? (model, yaddaş, pil)" : "";
+  ex.classList.toggle("hide", !need); ex.placeholder = need; ex.required = !!need; if (!need) ex.value = "";
 }
+$("#addPart").addEventListener("click", () => {
+  const d = addRow($("#parts"), '<input class="am" inputmode="decimal" placeholder="₼"><select>' + PART_TYPES.map((t) => "<option>" + t + "</option>").join("") + '</select><button type="button" class="x">×</button><input class="ex hide" list="kartList">');
+  partEx(d); d.querySelector(".am").focus();
+});
+function partsList() { return [...document.querySelectorAll("#parts .prow")].map((d) => ({ m: num(d.querySelector(".am").value), t: d.querySelector("select").value, ex: d.querySelector(".ex").value.trim() })).filter((x) => x.m > 0); }
+function ilkCalc() {
+  const q = num($("#qiymet").value), ps = partsList(), h = $("#h_ilk"), sum = ps.reduce((a, x) => a + x.m, 0);
+  if (!ps.length) { h.textContent = ""; return; }
+  if (!isNaN(q) && sum >= q) { h.className = "hint bad"; h.textContent = "Əlavə ödənişlər qiymətdən az olmalıdır (qalan hissə yuxarıdakı növlə ödənir)"; return; }
+  h.className = "hint ok"; h.textContent = $("#odenis").value + ": " + (isNaN(q) ? "—" : fmtM(q - sum)) + " + " + ps.map((x) => x.t.replace(/ \(.*\)/, "") + ": " + fmtM(x.m)).join(" + ");
+}
+// ---- Aksesuarlar (qrupda: adapter, başlıq, kabro, antiudar, kamera qoruyucu...)
+const AKS = ["Adapter", "Başlıq", "Kabro", "Antiudar", "Kamera qoruyucu", "Nauşnik", "Kabel", "Digər"];
+AKS.forEach((a) => { const b = document.createElement("button"); b.type = "button"; b.className = "pill"; b.textContent = "+ " + a; b.onclick = () => {
+  const d = addRow($("#aks"), '<input class="ex" style="flex:1 1 140px" value="' + (a === "Digər" ? "" : a) + '" placeholder="Nə satıldı"><input class="am" inputmode="decimal" placeholder="₼"><select style="flex:0 0 118px"><option>Nağd</option><option>Kart</option><option>Karta atdı</option><option>Köçürmə</option></select><button type="button" class="x">×</button>');
+  d.querySelector(a === "Digər" ? ".ex" : ".am").focus(); aksTag();
+}; $("#aksPills").append(b); });
+function aksList() { return [...document.querySelectorAll("#aks .prow")].map((d) => ({ n: d.querySelector(".ex").value.trim(), m: num(d.querySelector(".am").value), t: d.querySelector("select").value })).filter((x) => x.n && x.m > 0); }
+function aksTag() { const a = aksList(), t = $("#tagAks"); t.className = "tag" + (a.length ? " ok" : ""); t.textContent = a.length ? a.length + " əlavə · " + fmtM(a.reduce((s, x) => s + x.m, 0)) : "yoxdur"; }
+$("#catVar").addEventListener("change", () => $("#catSah").classList.toggle("hide", !$("#catVar").checked));
 $("#odenis").addEventListener("change", odChange);
-$("#qiymet").addEventListener("input", ilkCalc); $("#ilkin").addEventListener("input", ilkCalc);
+$("#qiymet").addEventListener("input", ilkCalc);
 
 // Kart sahibi üçün təklif siyahısı: işçilər
 ISCILER.forEach((x) => { const o = document.createElement("option"); o.value = x.ad; $("#kartList").append(o); });
@@ -930,7 +969,11 @@ function waMessage(d) {
   L.push("", "*💳 Ödəniş*", "Növ: " + v("odenis") + (v("kartsahibi") ? " (kart sahibi: " + v("kartsahibi") + ")" : ""));
   if (v("muddet") && v("muddet") !== "—") L.push("Müddət: " + v("muddet") + " ay");
   if (v("qiymet")) L.push("Qiymət: " + v("qiymet") + " ₼");
-  if (v("ilkin")) L.push("İlkin ödəniş (nağd): " + v("ilkin") + " ₼");
+  const ps = partsList(), q0 = num(v("qiymet"));
+  if (ps.length) { L.push("Bölgü: " + v("odenis") + " " + fmtM(q0 - ps.reduce((a, x) => a + x.m, 0)) + " + " + ps.map((x) => x.t + " " + fmtM(x.m) + (x.ex ? " (" + x.ex + ")" : "")).join(" + ")); }
+  const ak = aksList();
+  if (ak.length) { L.push("", "*➕ Aksesuar*"); ak.forEach((x) => L.push(x.n + " — " + fmtM(x.m) + " " + x.t.toLowerCase())); }
+  if ($("#catVar").checked) L.push("", "*🚚 Çatdırılma*" , (num($("#catHaq").value) > 0 ? fmtM(num($("#catHaq").value)) : "") + ($("#catYer").value.trim() ? " — " + $("#catYer").value.trim() : ""));
   if (v("borcvar")) {
     L.push("", "*⚠️ BORC*");
     if (v("odenen")) L.push("Ödədiyi: " + v("odenen") + " ₼");
@@ -1023,7 +1066,7 @@ window.addEventListener("online", flushQueue);
 setTimeout(flushQueue, 1500);
 
 function resetForm() {
-  $("#f").reset(); ["imei1", "imei2"].forEach(checkImei); toggleBorc(); setBorcDate(null); drawIsc(); odChange(); setVez("Yeni"); $("#u_gb").innerHTML = '<option value="">—</option>'; nomreEl.value = "+994 "; $("#h_borc").textContent = ""; clearIds(); $("#h_sim").textContent = "";
+  $("#f").reset(); ["imei1", "imei2"].forEach(checkImei); toggleBorc(); setBorcDate(null); drawIsc(); $("#parts").innerHTML = ""; $("#aks").innerHTML = ""; aksTag(); $("#catSah").classList.add("hide"); $("#catHaq").value = ""; $("#catYer").value = ""; odChange(); setVez("Yeni"); $("#u_gb").innerHTML = '<option value="">—</option>'; nomreEl.value = "+994 "; $("#h_borc").textContent = ""; clearIds(); $("#h_sim").textContent = "";
   document.querySelectorAll(".auto").forEach((x) => x.classList.remove("auto"));
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -1034,15 +1077,20 @@ $("#f").addEventListener("submit", (e) => {
   for (const n of ["mehsul", "imei1", "ad"]) { const el = $(`[name=${n}]`); if (!el.value.trim()) { toast("Bu xananı doldur"); el.focus(); return; } }
   if (!checkImei("imei1") || !checkImei("imei2")) { toast("IMEI / seriya nömrəsini yoxla"); return; }
   if (nomreEl.value.replace(/\D/g, "").length !== 12) { toast("Müştərinin nömrəsini tam yaz"); nomreEl.focus(); return; }
-  if (num($("#ilkin").value) >= num($("#qiymet").value)) { toast("İlkin ödəniş qiymətdən az olmalıdır"); $("#ilkin").focus(); return; }
+  { const ps = partsList(), q = num($("#qiymet").value); if (ps.length && !(q > ps.reduce((a, x) => a + x.m, 0))) { toast("Əlavə ödənişlər qiymətdən az olmalıdır"); $("#qiymet").focus(); return; }
+    const bad = [...document.querySelectorAll("#parts .ex")].find((e) => e.required && !e.value.trim()); if (bad) { toast(bad.placeholder); bad.focus(); return; } }
   if ($("#borcVar").checked && !$("#borc").value) { toast("Qalan borcu yaz"); $("#borc").focus(); return; }
   if ($("#borcVar").checked && !$("#borctarix").value) { toast("Borcun ödəmə tarixini seç"); $("#borcGoster").click(); return; }
   const data = new FormData(e.target);
   data.set("fin", (data.get("fin") || "").toUpperCase()); data.set("imei1", (data.get("imei1") || "").toUpperCase());
   const params = Object.fromEntries(data.entries()); params.acar = set.key;
   if (params.kartsahibi) params.qeyd = "Karta atdı: " + params.kartsahibi + (params.qeyd ? ". " + params.qeyd : "");
-  const ilk = num(params.ilkin);
-  if (ilk > 0) { const q = num(params.qiymet); params.qeyd = (params.qeyd ? params.qeyd + ". " : "") + ("İlkin ödəniş nağd: " + ilk + " ₼" + (!isNaN(q) ? ", qalan " + +(q - ilk).toFixed(2) + " ₼ " + params.odenis : "") + (params.qeyd ? ". " + params.qeyd : "")); }
+  const ex = [];
+  const ps = partsList();
+  if (ps.length) { const q = num(params.qiymet); ex.push("Ödəniş bölgüsü: " + params.odenis + " " + fmtM(q - ps.reduce((a, x) => a + x.m, 0)) + " + " + ps.map((x) => x.t + " " + fmtM(x.m) + (x.ex ? " (" + x.ex + ")" : "")).join(" + ")); params.odenis = params.odenis + " + " + ps.map((x) => x.t.replace(/ \(.*\)/, "")).join(" + "); }
+  const ak = aksList(); if (ak.length) { ex.push("Aksesuar: " + ak.map((x) => x.n + " " + fmtM(x.m) + " " + x.t.toLowerCase()).join(", ")); params.aksesuar = ak.map((x) => x.n + " " + x.m).join(", "); }
+  if ($("#catVar").checked) { ex.push("Çatdırılma: " + (num($("#catHaq").value) > 0 ? fmtM(num($("#catHaq").value)) : "") + ($("#catYer").value.trim() ? " " + $("#catYer").value.trim() : "")); }
+  if (ex.length) params.qeyd = (params.qeyd ? params.qeyd + ". " : "") + ex.join(". ");
   if (idPhotos.on) params.vesiqe_on = idPhotos.on.split(",")[1];
   const now = new Date();
   const rec = { id: now.getTime(), ad: data.get("ad"), mehsul: data.get("mehsul"), vaxt: String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0") };
