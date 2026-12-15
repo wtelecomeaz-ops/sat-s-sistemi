@@ -3,165 +3,207 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Müştəri qeydiyyatı</title>
+<meta name="theme-color" content="#0B1734">
+<title>W telecom — Satış</title>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <style>
-:root{--bg:#F4F1EA;--card:#FFFFFF;--ink:#1B1F23;--mute:#6B7078;--line:#E3DED3;--acc:#0F766E;--acc2:#E8F5F2;--warn:#B42318;--ok:#067647}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px 16px 120px}
-header{display:flex;align-items:center;justify-content:space-between;margin:4px 0 16px}
-h1{font-size:22px;letter-spacing:-.3px}
-.gear{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;font-size:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
-.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute);margin-bottom:12px}
-label{display:block;font-size:14px;color:var(--mute);margin:10px 0 6px}
-input,select,textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:#FCFBF8;color:var(--ink)}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
-.auto{border-color:#E8A33D!important;background:#FFF7E8!important}
-.row{display:flex;gap:10px}.row>*{flex:1}
-.imei{display:flex;gap:8px;align-items:stretch}
-.imei input{font-family:ui-monospace,Menlo,monospace;letter-spacing:1px}
-.scan{flex:0 0 auto;border:0;border-radius:12px;background:var(--acc);color:#fff;padding:0 16px;font-weight:600;font-size:15px}
-.hint{font-size:13px;margin-top:6px;min-height:18px}
+:root{--bg:#EDF1F7;--card:#FFFFFF;--ink:#0E1626;--mute:#647089;--line:#DCE3EE;--navy:#0B1734;--acc:#2160E8;--acc2:#E7EEFD;--warn:#D92D20;--ok:#079455;--amber:#F79009;--r:20px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+header{background:var(--navy);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 54px;position:relative}
+.top{display:flex;align-items:center;gap:10px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;letter-spacing:-.3px}
+.logo .w{width:34px;height:34px;border-radius:11px;background:#2E6BF0;display:grid;place-items:center;font-size:20px;font-weight:900;position:relative}
+.dots{display:flex;gap:3px;margin-left:2px}.dots i{width:6px;height:6px;border-radius:50%}
+.logo small{font-weight:500;opacity:.65;font-size:14px}
+.gear{margin-left:auto;border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:12px;width:40px;height:40px;font-size:18px}
+.sellers{display:flex;gap:8px;overflow-x:auto;margin-top:16px;padding-bottom:2px;scrollbar-width:none}
+.sellers::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:flex;align-items:center;gap:8px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;border-radius:99px;padding:6px 14px 6px 6px;font:inherit;font-size:14px;font-weight:600}
+.chip .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff}
+.chip.on{background:#fff;color:var(--navy);border-color:#fff}
+.slabel{font-size:12px;text-transform:uppercase;letter-spacing:1px;opacity:.6;margin-top:14px}
+main{padding:0 14px;margin-top:-38px;position:relative}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(14,22,38,.06),0 6px 18px -10px rgba(14,22,38,.18)}
+.ch{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.ch b{width:26px;height:26px;border-radius:9px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;font-size:13px}
+.ch h2{font-size:16px;font-weight:700}
+.ch .tag{margin-left:auto;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;background:#F2F4F7;color:var(--mute)}
+.ch .tag.ok{background:#DCFAE6;color:var(--ok)}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:12px 0 6px}
+input,select,textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;font:inherit;font-size:16px;background:#F8FAFC;color:var(--ink);-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);background:#fff;box-shadow:0 0 0 4px rgba(33,96,232,.12)}
+.auto{border-color:var(--amber)!important;background:#FFFAEB!important}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.imei{display:flex;gap:8px}
+.imei input{font-family:ui-monospace,Menlo,monospace;letter-spacing:.5px}
+.scan{flex:0 0 52px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-size:20px}
+.hint{font-size:13px;margin-top:6px;min-height:0}
+.hint:empty{display:none}
 .hint.ok{color:var(--ok)}.hint.bad{color:var(--warn)}
-.submit{position:fixed;left:16px;right:16px;bottom:16px;border:0;border-radius:16px;background:var(--ink);color:#fff;font-size:17px;font-weight:700;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
-.submit:disabled{opacity:.5}
+/* şəkil */
+.shot{width:100%;border:0;border-radius:16px;background:linear-gradient(135deg,#2160E8,#123A9C);color:#fff;padding:18px;display:flex;align-items:center;gap:14px;text-align:left;font:inherit;margin-top:8px;position:relative;overflow:hidden}
+.shot .ic{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:26px;flex:0 0 52px}
+.shot strong{display:block;font-size:17px}.shot span{font-size:13px;opacity:.8}
+.shot img{display:none;width:72px;height:72px;object-fit:cover;border-radius:12px;flex:0 0 72px;border:2px solid rgba(255,255,255,.5)}
+.shot.has .ic{display:none}.shot.has img{display:block}
+.ocr{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13.5px;padding:10px 12px;border-radius:12px;background:#F2F4F7;color:var(--mute)}
+.ocr:empty{display:none}
+.ocr.ok{background:#ECFDF3;color:#05603A}.ocr.bad{background:#FEF3F2;color:#B42318}.ocr.busy{background:var(--acc2);color:#1A47B8}
+.ocr button{margin-left:auto;border:0;border-radius:10px;background:#fff;color:inherit;font:inherit;font-weight:700;padding:6px 10px;white-space:nowrap}
+.spin{width:16px;height:16px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:sp .8s linear infinite;flex:0 0 16px}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* seçim çipləri */
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1.5px solid var(--line);background:#F8FAFC;border-radius:12px;padding:10px 13px;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink)}
+.pill.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.pills.sm .pill{padding:9px 0;min-width:48px;text-align:center}
+.hide{display:none!important}
+/* borc */
+.sw{display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px}
+.sw input{display:none}
+.sw .tr{width:48px;height:28px;border-radius:99px;background:#CBD3E1;position:relative;transition:.2s;flex:0 0 48px}
+.sw .tr::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw input:checked+.tr{background:var(--warn)}.sw input:checked+.tr::after{left:23px}
+.quick{display:flex;gap:6px;margin-top:8px}
+.quick button{flex:1;border:1.5px solid var(--line);background:#F8FAFC;border-radius:10px;padding:9px 2px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink)}
+.cal{display:none;margin-top:10px;border:1.5px solid var(--line);border-radius:14px;padding:10px}
+.cal.on{display:block}
+.cal .ct{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700}
+.cal .ct button{border:0;background:var(--acc2);color:var(--acc);border-radius:10px;width:38px;height:34px;font-size:18px}
+.cal .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .wd{font-size:12px;color:var(--mute);padding:4px 0}
+.cal .d{border:0;background:none;border-radius:10px;padding:9px 0;font:inherit;font-size:15px;color:var(--ink)}
+.cal .d.today{outline:1.5px solid var(--acc)}.cal .d.sel{background:var(--acc);color:#fff}.cal .d.past{color:#B8C0CE}
+/* alt düymə */
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(rgba(237,241,247,0),var(--bg) 30%);z-index:5}
+.submit{width:100%;border:0;border-radius:18px;background:#16A34A;color:#fff;font-size:17px;font-weight:800;padding:17px;box-shadow:0 10px 24px -8px rgba(22,163,74,.6);display:flex;align-items:center;justify-content:center;gap:10px}
+.submit:disabled{opacity:.55}
+.submit small{font-weight:600;opacity:.85;font-size:13px}
+.hist .it{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:10px 0;font-size:14px}
+.hist .it:first-child{border-top:0}
+.hist small{color:var(--mute)}
+.state{font-size:12px;border-radius:99px;padding:2px 9px;background:#ECFDF3;color:var(--ok);align-self:center;white-space:nowrap}
+.state.err{background:#FEE4E2;color:var(--warn)}
+#settings{display:none}
+.btn2{margin-top:12px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:inherit;font-weight:700;padding:13px 16px}
+/* kameralar */
 #cam{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:10}
 #cam.on{display:flex}
 #cam video{flex:1;width:100%;object-fit:cover}
 .frame{position:absolute;left:8%;right:8%;top:38%;height:18%;border:3px solid #fff;border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.45)}
-.camtxt{position:absolute;top:calc(38% - 56px);left:0;right:0;text-align:center;color:#fff;font-weight:600}
-.close{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);border:0;border-radius:99px;background:#fff;padding:14px 28px;font-weight:700;font-size:16px}
-.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;display:none;z-index:20;max-width:90%}
-.hist div{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0;font-size:14px}
-.hist div:first-child{border-top:0}
-.hist small{color:var(--mute)}
-.state{font-size:12px;border-radius:99px;padding:2px 8px;background:var(--acc2);color:var(--acc);align-self:center}
-#satNom{background:var(--acc2);color:var(--acc);font-weight:600;font-size:14px;padding:12px 8px}
-.state.err{background:#FEE4E2;color:var(--warn)}
-#settings{display:none}
-.ids{display:flex;gap:10px}
-.idslot{flex:1;max-width:100%;aspect-ratio:1.586;border:1.5px dashed var(--acc);border-radius:12px;background:var(--acc2);color:var(--acc);font:inherit;font-size:14px;font-weight:600;position:relative;overflow:hidden}
-.idslot img{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.idslot.has{border-style:solid}.idslot.has img{display:block}.idslot.has span{display:none}
+.camtxt{position:absolute;top:calc(38% - 56px);left:0;right:0;text-align:center;color:#fff;font-weight:600;padding:0 20px}
+.close{position:absolute;bottom:calc(32px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border:0;border-radius:99px;background:#fff;padding:14px 28px;font-weight:700;font-size:16px}
 #idcam,#idprev{position:fixed;inset:0;background:#000;display:none;z-index:15}
-#idcam.on,#idprev.on{display:block}
+#idcam.on{display:block}
 #idcam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .idframe{position:absolute;left:6%;width:88%;aspect-ratio:1.586;top:50%;transform:translateY(-50%);border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.5)}
 #idcam.qutu .idframe{left:12%;width:76%;aspect-ratio:.66;top:52%;max-height:62vh;border-radius:14px}
 #idcam.qutu .camtxt{bottom:auto;top:calc(52% - 31vh - 64px);padding:0 24px;font-size:15px}
-.idmode{position:absolute;top:18px;left:50%;transform:translateX(-50%);display:flex;background:rgba(0,0,0,.55);border-radius:99px;padding:4px;gap:4px}
+.idmode{position:absolute;top:calc(18px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;background:rgba(0,0,0,.55);border-radius:99px;padding:4px;gap:4px}
 .idmode button{white-space:nowrap;border:0;background:none;color:#fff;font:inherit;font-size:14px;padding:8px 14px;border-radius:99px}
 .idmode button.on{background:#fff;color:#000;font-weight:700}
 #idcam .camtxt{top:auto;bottom:calc(50% + 30vw + 24px)}
-.idbar{position:absolute;bottom:28px;left:0;right:0;display:flex;justify-content:space-around;align-items:center}
+.idbar{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-around;align-items:center}
 .idbar button:not(.shutter){border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:99px;padding:10px 12px;font:inherit;min-width:72px;font-size:14px;white-space:nowrap}
 .shutter{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#fff;box-shadow:inset 0 0 0 4px #000}
 .shutter:disabled{opacity:.5}
-#idprev{background:#111;color:#fff;padding:24px 16px;display:none;flex-direction:column;gap:14px}
+#idprev{background:#0B1734;color:#fff;padding:calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));flex-direction:column;gap:14px}
 #idprev.on{display:flex}
-.ptitle{font-weight:700;font-size:18px;text-align:center}
-#idout{width:100%;height:auto;max-height:62vh;object-fit:contain;border-radius:14px;background:#222}
-.pnote{text-align:center;font-size:14px;color:#BFC5CC;min-height:20px}
+.ptitle{font-weight:800;font-size:18px;text-align:center}
+#idout{width:100%;height:auto;max-height:62vh;object-fit:contain;border-radius:14px;background:#000}
+.pnote{text-align:center;font-size:14px;color:#B9C3D8;min-height:20px}
 .pbar{display:flex;gap:10px;margin-top:auto}
-.pbar button{flex:1;border:0;border-radius:14px;padding:16px;font:inherit;font-weight:700;font-size:16px;background:#2A2D31;color:#fff}
-.pbar .okb{background:var(--acc)}
-#share{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;z-index:18}
+.pbar button{flex:1;border:0;border-radius:14px;padding:16px;font:inherit;font-weight:700;font-size:16px;background:rgba(255,255,255,.12);color:#fff}
+.pbar .okb{background:#16A34A}
+#share{position:fixed;inset:0;background:rgba(11,23,52,.6);display:none;align-items:flex-end;z-index:18}
 #share.on{display:flex}
-.sbox{background:var(--card);width:100%;border-radius:22px 22px 0 0;padding:20px 16px 24px;display:flex;flex-direction:column;gap:12px}
-.sbox img{width:100%;max-height:40vh;border-radius:12px;object-fit:contain;background:#F4F1EA}
-.wabtn{border:0;border-radius:14px;background:#1FA855;color:#fff;font:inherit;font-weight:700;font-size:17px;padding:16px}
+.sbox{background:var(--card);width:100%;border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.sbox img{width:100%;max-height:44vh;border-radius:12px;object-fit:contain;background:var(--bg)}
+.wabtn{border:0;border-radius:16px;background:#16A34A;color:#fff;font:inherit;font-weight:800;font-size:17px;padding:16px}
 .later{border:0;background:none;color:var(--mute);font:inherit;padding:6px}
-.quick{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.quick button{flex:1;border:1.5px solid var(--line);background:#FCFBF8;border-radius:10px;padding:8px 4px;font:inherit;font-size:14px;color:var(--ink)}
-.cal{display:none;margin-top:10px;border:1.5px solid var(--line);border-radius:14px;padding:10px}
-.cal.on{display:block}
-.cal .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700}
-.cal .top button{border:0;background:var(--acc2);color:var(--acc);border-radius:10px;width:38px;height:34px;font-size:18px}
-.cal .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
-.cal .wd{font-size:12px;color:var(--mute);padding:4px 0}
-.cal .d{border:0;background:none;border-radius:10px;padding:9px 0;font:inherit;font-size:15px;color:var(--ink)}
-.cal .d.today{outline:1.5px solid var(--acc)}
-.cal .d.sel{background:var(--acc);color:#fff}
-.cal .d.past{color:#B8B4AA}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;display:none;z-index:20;max-width:92%;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 </style>
 </head>
 <body>
-<header><h1>Müştəri qeydiyyatı</h1><button class="gear" id="gearBtn">⚙ Ayarlar</button></header>
+<header>
+  <div class="top">
+    <div class="logo"><div class="w">W</div><div>telecom <small>· satış</small><div class="dots"><i style="background:#2E6BF0"></i><i style="background:#F04438"></i><i style="background:#F79009"></i><i style="background:#12B76A"></i><i style="background:#7A5AF8"></i></div></div></div>
+    <button class="gear" id="gearBtn" type="button" aria-label="Ayarlar">⚙</button>
+  </div>
+  <div class="slabel">Satıcı</div>
+  <div class="sellers" id="sellers"></div>
+</header>
 
+<main>
 <div class="card" id="settings">
-  <h2>Ayarlar (bir dəfə)</h2>
+  <div class="ch"><b>⚙</b><h2>Ayarlar</h2></div>
   <label>Google Sheets linki (Apps Script URL)</label>
   <input id="url" placeholder="https://script.google.com/macros/s/.../exec">
   <label>Gizli açar</label>
-  <input id="key" placeholder="Apps Script-dəki ilə eyni olsun">
+  <input id="key">
   <label>WhatsApp nömrəsi (boş qalsa, qrupu özün seçirsən)</label>
   <input id="wa" inputmode="tel" placeholder="994501234567">
-  <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="waOn" style="width:auto"> Göndərəndən sonra WhatsApp-ı aç</label>
+  <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="waOn" style="width:auto"> Göndərəndə WhatsApp-ı aç</label>
   <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="waFin" style="width:auto"> Mesaja FİN-i də əlavə et</label>
-  <button class="scan" style="margin-top:12px;padding:12px 16px" id="saveSet">Yadda saxla</button>
+  <button class="btn2" id="saveSet" type="button">Yadda saxla</button>
 </div>
 
 <form id="f" autocomplete="off">
+<select id="satSec" name="satici" class="hide"><option value="">Seç...</option></select>
+<input type="hidden" id="satNom" name="saticinomre">
+
 <div class="card">
-  <h2>Satıcı</h2>
-  <select id="satSec" name="satici" required><option value="">Seç...</option></select>
-  <input type="hidden" id="satNom" name="saticinomre">
+  <div class="ch"><b>1</b><h2>Qutu + vəsiqə şəkli</h2><span class="tag" id="tagFoto">xanalar özü dolur</span></div>
+  <button type="button" class="shot" id="shotBtn" data-side="on"><div class="ic">📷</div><img alt=""><div><strong id="shotT">Şəkli çək</strong><span id="shotS">Vəsiqəni qutunun arxasına qoy — IMEI, model, ad və FİN oxunacaq</span></div></button>
+  <div class="ocr" id="h_ocr"></div>
 </div>
+
 <div class="card">
-  <h2>1 şəkil — xanalar özü dolur</h2>
-  <div class="hint" id="h_ocr" style="margin-bottom:6px"></div>
-  <div class="ids">
-    <button type="button" class="idslot" data-side="on"><img alt=""><span>📷 Vəsiqəni çək (qutunun üstündə)</span></button>
-  </div>
-  <div class="hint" style="color:var(--mute)">Vəsiqəni qutunun arxasına qoy və çək: model, IMEI, ad və FİN avtomatik yazılacaq.</div>
-</div>
-<div class="card">
-  <h2>Məhsul</h2>
+  <div class="ch"><b>2</b><h2>Məhsul</h2></div>
   <label>Məhsulun adı</label>
-  <input name="mehsul" required placeholder="iPhone 18 Pro Max 256GB">
-  <label>Model kodu</label><input name="modelkod" id="modelkod" placeholder="MFAB4LL/A · A3524" style="text-transform:uppercase">
-  <label>SIM növü</label><select name="sim" id="sim"><option value="">—</option><option>Nano SIM + eSIM</option><option>Yalnız eSIM</option><option>2 nano SIM</option></select>
+  <input name="mehsul" required placeholder="iPhone 17 Pro Max 256GB">
+  <div class="row">
+    <div><label>Model kodu</label><input name="modelkod" id="modelkod" placeholder="MFAB4LL/A" style="text-transform:uppercase"></div>
+    <div><label>SIM növü</label><select name="sim" id="sim"><option value="">—</option><option>Nano SIM + eSIM</option><option>Yalnız eSIM</option><option>2 nano SIM</option></select></div>
+  </div>
   <div class="hint" id="h_sim"></div>
   <label>IMEI 1</label>
-  <div class="imei"><input name="imei1" id="imei1" inputmode="numeric" maxlength="15" required placeholder="15 rəqəm"><button type="button" class="scan" data-t="imei1">📷 Skan</button></div>
+  <div class="imei"><input name="imei1" id="imei1" inputmode="numeric" maxlength="15" required placeholder="15 rəqəm"><button type="button" class="scan" data-t="imei1" aria-label="Skan">📷</button></div>
   <div class="hint" id="h_imei1"></div>
   <label>IMEI 2 (varsa)</label>
-  <div class="imei"><input name="imei2" id="imei2" inputmode="numeric" maxlength="15" placeholder="15 rəqəm"><button type="button" class="scan" data-t="imei2">📷 Skan</button></div>
+  <div class="imei"><input name="imei2" id="imei2" inputmode="numeric" maxlength="15" placeholder="15 rəqəm"><button type="button" class="scan" data-t="imei2" aria-label="Skan">📷</button></div>
   <div class="hint" id="h_imei2"></div>
 </div>
 
 <div class="card">
-  <h2>Müştəri</h2>
+  <div class="ch"><b>3</b><h2>Müştəri</h2></div>
   <label>Ad, soyad</label>
   <input name="ad" required>
-  <label>Mobil nömrə</label>
-  <input name="nomre" id="nomre" inputmode="tel" required value="+994 " placeholder="+994 50 123 45 67">
-  <label>FİN kod</label>
-  <input name="fin" maxlength="7" style="text-transform:uppercase" placeholder="7 simvol">
-
+  <div class="row">
+    <div style="flex:1.4"><label>Mobil nömrə</label><input name="nomre" id="nomre" inputmode="tel" required value="+994 "></div>
+    <div><label>FİN</label><input name="fin" maxlength="7" style="text-transform:uppercase" placeholder="7 simvol"></div>
+  </div>
 </div>
 
 <div class="card">
-  <h2>Ödəniş</h2>
-  <div class="row">
-    <div><label>Ödəniş növü</label>
-      <select name="odenis"><option>Nağd</option><option>TamKart (ABB)</option><option>BirKart</option><option>ABB Daxili</option><option>BirBank Daxili</option><option>BolKart</option><option>Ukart</option><option>LeoKart</option></select></div>
-    <div><label>Müddət (ay)</label>
-      <select name="muddet"><option>—</option><option>2</option><option>3</option><option>6</option><option>9</option><option>12</option><option>18</option><option>24</option><option>35</option></select></div>
+  <div class="ch"><b>4</b><h2>Ödəniş</h2></div>
+  <select name="odenis" id="odenis" class="hide"><option>Nağd</option><option>TamKart (ABB)</option><option>BirKart</option><option>ABB Daxili</option><option>BirBank Daxili</option><option>BolKart</option><option>Ukart</option><option>LeoKart</option></select>
+  <div class="pills" id="odPills"></div>
+  <div id="mudWrap" class="hide">
+    <label>Müddət (ay)</label>
+    <select name="muddet" id="muddet" class="hide"><option>—</option><option>2</option><option>3</option><option>6</option><option>9</option><option>12</option><option>18</option><option>24</option><option>35</option></select>
+    <div class="pills sm" id="mudPills"></div>
   </div>
-  <label>Qiymət (₼)</label>
-  <input name="qiymet" inputmode="decimal">
+  <div class="row">
+    <div><label>Qiymət (₼)</label><input name="qiymet" inputmode="decimal" placeholder="0"></div>
+  </div>
   <label>Qeyd</label>
   <textarea name="qeyd" rows="2"></textarea>
-</div>
-
-<div class="card" id="borcCard">
-  <h2>Borc</h2>
-  <label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" id="borcVar" name="borcvar" value="Bəli" style="width:auto"> Müştərinin borcu var</label>
+  <label class="sw" style="margin-top:16px;color:var(--ink)"><input type="checkbox" id="borcVar" name="borcvar" value="Bəli"><span class="tr"></span>Müştərinin borcu var</label>
   <div id="borcSah" style="display:none">
     <div class="row">
-      <div><label>Ödədiyi məbləğ (₼)</label><input name="odenen" id="odenen" inputmode="decimal"></div>
+      <div><label>Ödədiyi (₼)</label><input name="odenen" id="odenen" inputmode="decimal"></div>
       <div><label>Qalan borc (₼)</label><input name="borc" id="borc" inputmode="decimal"></div>
     </div>
     <label>Borcu nə vaxt ödəyəcək</label>
@@ -175,11 +217,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
   </div>
 </div>
 
-<div class="card hist"><h2>Son göndərilənlər (bu telefonda)</h2><div id="hist"><small>Hələ heç nə yoxdur</small></div></div>
-<button class="submit" id="sub" type="submit">Cədvələ göndər</button>
+<div class="card hist"><div class="ch"><b>🕘</b><h2>Son göndərilənlər</h2></div><div id="hist"><small>Hələ heç nə yoxdur</small></div></div>
+<div class="bar"><button class="submit" id="sub" type="submit">Göndər <small>cədvəl + WhatsApp</small></button></div>
 </form>
+</main>
 
-<div id="cam"><video id="vid" playsinline muted></video><div class="frame"></div><div class="camtxt">Barkodu çərçivəyə gətir</div><button class="close" id="camClose">Bağla</button></div>
+<div id="cam"><video id="vid" playsinline muted></video><div class="frame"></div><div class="camtxt">Barkodu çərçivəyə gətir</div><button class="close" id="camClose" type="button">Bağla</button></div>
 <div id="idcam"><video id="idvid" playsinline muted></video><div class="idframe" id="idframe"></div>
   <div class="idmode"><button type="button" data-m="qutu">Qutu + vəsiqə</button><button type="button" data-m="kart">Yalnız vəsiqə</button></div>
   <div class="camtxt" id="idtxt">Vəsiqəni çərçivənin içinə qoy</div>
@@ -191,7 +234,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
 <div id="share"><div class="sbox">
   <div class="ptitle" style="color:var(--ink)">✓ Cədvələ yazıldı</div>
   <img id="shareImg" alt="">
-  <div class="pnote" style="color:var(--mute)">Vəsiqə şəkli və altında bütün məlumat WhatsApp-a göndəriləcək</div>
+  <div class="pnote" style="color:var(--mute)">Şəkil və bütün məlumat WhatsApp-a gedəcək. Mətn də kopyalandı — lazım olsa yapışdır.</div>
   <button type="button" class="wabtn" id="shareGo">WhatsApp-a göndər</button>
   <button type="button" class="later" id="shareNo">Göndərmə</button>
 </div></div>
@@ -201,7 +244,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
 const $ = (s) => document.querySelector(s);
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 };
 function toast(t, ms = 2500) { const el = $("#toast"); el.textContent = t; el.style.display = "block"; clearTimeout(el._t); el._t = setTimeout(() => el.style.display = "none", ms); }
 
@@ -212,6 +255,7 @@ function luhn(s) {
   for (let i = 0; i < 15; i++) { let d = +s[i]; if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9; } sum += d; }
   return sum % 10 === 0;
 }
+const luhnOk = luhn;
 function checkImei(id) {
   const v = $("#" + id).value.trim(), h = $("#h_" + id);
   if (!v) { h.textContent = ""; h.className = "hint"; return true; }
@@ -220,7 +264,7 @@ function checkImei(id) {
 }
 ["imei1", "imei2"].forEach((id) => $("#" + id).addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, ""); checkImei(id); }));
 
-// Kamera ilə skan
+// Kamera ilə tək barkod skanı (IMEI)
 let reader = null, target = null;
 function extractImei(text) {
   const m = String(text).match(/\d{15}/g) || [];
@@ -266,10 +310,46 @@ const nomreEl = $("#nomre");
 nomreEl.addEventListener("input", () => { nomreEl.value = fmt994(nomreEl.value); });
 nomreEl.addEventListener("focus", () => { if (!nomreEl.value) nomreEl.value = "+994 "; });
 
+// ===== Şəkildəki bütün barkodları bir dəfəyə oxumaq (zxing-wasm) =====
+let zwPromise = null;
+function loadZw() {
+  if (zwPromise) return zwPromise;
+  zwPromise = new Promise((res) => {
+    if (window.ZXingWASM) return res(window.ZXingWASM);
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/zxing-wasm@2.2.4/dist/iife/reader/index.js";
+    s.onload = () => res(window.ZXingWASM || null); s.onerror = () => { zwPromise = null; res(null); };
+    document.head.append(s);
+  });
+  return zwPromise;
+}
+async function readBarcodesFrom(canvas) {
+  try {
+    const Z = await loadZw(); if (!Z) return [];
+    const ctx = canvas.getContext("2d");
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const r = await Z.readBarcodes(img, { formats: ["Code128", "Code39", "EAN-13", "DataMatrix", "QRCode"], tryHarder: true, tryRotate: true, maxNumberOfSymbols: 12 });
+    return (r || []).filter((x) => x.isValid !== false).map((x) => String(x.text || "").trim()).filter(Boolean);
+  } catch (e) { return []; }
+}
+function parseBarcodes(list) {
+  const res = {}, imeis = [];
+  list.forEach((t) => {
+    (t.match(/\d{15}/g) || []).forEach((c) => { if (luhn(c) && !imeis.includes(c)) imeis.push(c); });
+    const pn = /^(?:1P)?([MN][A-Z0-9]{4}[A-Z]{1,3}\/A)$/i.exec(t.replace(/\s/g, ""));
+    if (pn && !res.part) res.part = pn[1].toUpperCase();
+    const sm = /\b(SM-[A-Z]\d{3,4}[A-Z0-9]{0,3}(\/DS)?)\b/i.exec(t);
+    if (sm && !res.sm) res.sm = sm[1].toUpperCase();
+  });
+  if (imeis[0]) res.imei1 = imeis[0];
+  if (imeis[1]) res.imei2 = imeis[1];
+  return res;
+}
+
 // ===== Vəsiqə: kamera, avtomatik kəsmə =====
 const ID_W = 1012, ID_H = 638; // ID-1 kart ölçüsü nisbəti (85.6 × 54 mm)
-const idPhotos = { on: "", arxa: "" };
-let idSide = "on", idStream = null, cvPromise = null;
+const idPhotos = { on: "" };
+let idSide = "on", idStream = null, cvPromise = null, lastCrop = null, bcPromise = null, idImg = null;
 function loadCv() {
   if (cvPromise) return cvPromise;
   cvPromise = new Promise((resolve) => {
@@ -301,7 +381,7 @@ function setIdMode(m) {
 }
 document.querySelectorAll(".idmode button").forEach((b) => b.addEventListener("click", () => setIdMode(b.dataset.m)));
 async function openIdCam(side) {
-  idSide = side; loadCv(); setIdMode(idMode);
+  idSide = side; loadCv(); loadZw(); setIdMode(idMode);
   $("#idcam").classList.add("on");
   try {
     idStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 2560 }, height: { ideal: 1440 } }, audio: false });
@@ -309,7 +389,6 @@ async function openIdCam(side) {
   } catch (e) { closeIdCam(); toast("Kameraya icazə verilmədi. Brauzer ayarlarından icazə ver.", 4000); }
 }
 function closeIdCam() { $("#idcam").classList.remove("on"); if (idStream) { idStream.getTracks().forEach((t) => t.stop()); idStream = null; } }
-// Ekrandakı çərçivənin videodakı yeri (object-fit: cover nəzərə alınır)
 function guideRect(v) {
   const box = $("#idcam").getBoundingClientRect(), g = $("#idframe").getBoundingClientRect();
   const sc = Math.max(box.width / v.videoWidth, box.height / v.videoHeight);
@@ -354,7 +433,7 @@ function warpCard(cv, src, pts, out, mode) {
   const w = Math.max(dist(tl, tr), dist(bl, br)), h = Math.max(dist(tl, bl), dist(tr, br));
   let W, H, rotate = false;
   if (mode === "kart") { rotate = h > w; W = rotate ? ID_H : ID_W; H = rotate ? ID_W : ID_H; }
-  else { const k = 1400 / Math.max(w, h); W = Math.round(w * k); H = Math.round(h * k); } // qutunun öz nisbəti saxlanır
+  else { const k = 1600 / Math.max(w, h); W = Math.round(w * k); H = Math.round(h * k); }
   const sT = cv.matFromArray(4, 1, cv.CV_32FC2, [tl.x, tl.y, tr.x, tr.y, br.x, br.y, bl.x, bl.y]);
   const dT = cv.matFromArray(4, 1, cv.CV_32FC2, [0, 0, W, 0, W, H, 0, H]);
   const M = cv.getPerspectiveTransform(sT, dT), dst = new cv.Mat();
@@ -366,13 +445,12 @@ function warpCard(cv, src, pts, out, mode) {
   else { out.width = W; out.height = H; }
   ctx.drawImage(tmp, 0, 0);
 }
-// Şəkli emal edir: kənarları tapır, kəsir, nəticəni göstərir.
-// crop — axtarış sahəsi, g — tapılmasa istifadə olunan sahə (crop daxilində)
 async function processPhoto(crop, g, retryText) {
   const out = $("#idout"); let found = false; const mode = idMode;
+  lastCrop = crop; bcPromise = readBarcodesFrom(crop); // barkodlar paralel oxunur
   $("#ptitle").textContent = mode === "qutu" ? "Qutu + vəsiqə" : "Vəsiqə — ön tərəf";
   $("#pnote").textContent = "Kənarlar axtarılır..."; $("#idprev").classList.add("on");
-  const fw = mode === "kart" ? ID_W : Math.round(1400 * g.w / Math.max(g.w, g.h)), fh = mode === "kart" ? ID_H : Math.round(1400 * g.h / Math.max(g.w, g.h));
+  const fw = mode === "kart" ? ID_W : Math.round(1600 * g.w / Math.max(g.w, g.h)), fh = mode === "kart" ? ID_H : Math.round(1600 * g.h / Math.max(g.w, g.h));
   out.width = fw; out.height = fh; out.getContext("2d").drawImage(crop, g.x, g.y, g.w, g.h, 0, 0, fw, fh);
   const ok = await loadCv();
   if (ok) {
@@ -389,7 +467,6 @@ async function shootId() {
   const v = $("#idvid"); if (!v.videoWidth) return;
   $("#idShot").disabled = true;
   const g = guideRect(v);
-  // Çərçivədən bir az böyük sahə götürülür ki, kənarlar itməsin
   const pad = 0.18, x = Math.max(0, g.x - g.w * pad), y = Math.max(0, g.y - g.h * pad);
   const w = Math.min(v.videoWidth - x, g.w * (1 + 2 * pad)), h = Math.min(v.videoHeight - y, g.h * (1 + 2 * pad));
   const crop = document.createElement("canvas"); crop.width = Math.round(w); crop.height = Math.round(h);
@@ -398,7 +475,6 @@ async function shootId() {
   await processPhoto(crop, { x: g.x - x, y: g.y - y, w: g.w, h: g.h }, "Kənarlar tapılmadı, çərçivəyə görə kəsildi. Lazım olsa, yenidən çək.");
   $("#idShot").disabled = false;
 }
-// Qalereyadan şəkil
 $("#idGal").addEventListener("click", () => $("#idFile").click());
 $("#idFile").addEventListener("change", async (e) => {
   const file = e.target.files && e.target.files[0]; e.target.value = "";
@@ -410,31 +486,27 @@ $("#idFile").addEventListener("change", async (e) => {
     const crop = document.createElement("canvas"); crop.width = Math.round(bmp.width * k); crop.height = Math.round(bmp.height * k);
     crop.getContext("2d").drawImage(bmp, 0, 0, crop.width, crop.height);
     let g = { x: 0, y: 0, w: crop.width, h: crop.height };
-    if (idMode === "kart") { // tapılmasa ortadan vəsiqə nisbətində kəs
+    if (idMode === "kart") {
       const r = ID_W / ID_H; let w = crop.width, h = w / r; if (h > crop.height) { h = crop.height; w = h * r; }
       g = { x: (crop.width - w) / 2, y: (crop.height - h) / 2, w, h };
     }
     await processPhoto(crop, g, "Kənarlar tapılmadı, şəkil olduğu kimi götürüldü.");
   } catch (err) { toast("Şəkil açılmadı, başqa şəkil seç"); }
 });
-document.querySelectorAll(".idslot").forEach((b) => b.addEventListener("click", () => openIdCam(b.dataset.side)));
+$("#shotBtn").addEventListener("click", () => openIdCam("on"));
 $("#idClose").addEventListener("click", closeIdCam);
 $("#idShot").addEventListener("click", shootId);
 $("#idRetry").addEventListener("click", () => { $("#idprev").classList.remove("on"); openIdCam(idSide); });
 $("#idOk").addEventListener("click", () => {
-  idPhotos[idSide] = $("#idout").toDataURL("image/jpeg", 0.85);
-  const slot = document.querySelector(`.idslot[data-side="${idSide}"]`);
-  slot.querySelector("img").src = idPhotos[idSide]; slot.classList.add("has");
-  $("#idprev").classList.remove("on"); toast("Vəsiqə şəkli əlavə olundu");
-  readPhoto(idPhotos[idSide]);
+  idPhotos.on = $("#idout").toDataURL("image/jpeg", 0.88);
+  idImg = new Image(); idImg.src = idPhotos.on;
+  const b = $("#shotBtn"); b.querySelector("img").src = idPhotos.on; b.classList.add("has");
+  $("#shotT").textContent = "Şəkil çəkildi"; $("#shotS").textContent = "Yenidən çəkmək üçün toxun";
+  $("#idprev").classList.remove("on");
+  readPhoto();
 });
+
 // ===== Şəkildən oxunan mətni xanalara ayırmaq =====
-function luhnOk(s) {
-  if (!/^\d{15}$/.test(s)) return false;
-  let sum = 0;
-  for (let i = 0; i < 15; i++) { let d = +s[i]; if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9; } sum += d; }
-  return sum % 10 === 0;
-}
 const AZ_UP = (s) => s.toLocaleUpperCase("az");
 function titleAz(s) {
   return s.toLocaleLowerCase("az").replace(/(^|[\s-])(\S)/g, (m, a, b) => a + b.toLocaleUpperCase("az"));
@@ -443,7 +515,6 @@ function parseOcr(raw) {
   const res = {};
   const text = String(raw || "").replace(/\r/g, "");
   const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
-  // IMEI: rəqəm yerində səhv oxunan hərfləri düzəlt, 15 rəqəmli və Luhn-dan keçənləri götür
   const imeis = [];
   const fixDigits = (s) => s.replace(/[Oo]/g, "0").replace(/[Il|]/g, "1").replace(/[Ss](?=\d)/g, "5").replace(/B(?=\d)/g, "8");
   const scan = (s) => {
@@ -460,7 +531,6 @@ function parseOcr(raw) {
   scan(text);
   if (imeis[0]) res.imei1 = imeis[0];
   if (imeis[1]) res.imei2 = imeis[1];
-  // Model
   const BR = /(iPhone|iPad|Galaxy|Redmi|Xiaomi|POCO|Honor|HUAWEI|Pixel|Infinix|TECNO|realme|vivo|OPPO|OnePlus|Nokia|Motorola|moto|Nothing Phone)/i;
   const ml = lines.find((l) => BR.test(l) && !/IMEI|S\/N|Serial/i.test(l));
   if (ml) {
@@ -472,38 +542,35 @@ function parseOcr(raw) {
     }
     res.mehsul = m.replace(/\s?(\d+)\s?(gb|tb)\b/i, (x, n, u) => " " + n + u.toUpperCase()).trim();
   }
-  // Model kodu: Apple part nömrəsi (MFAB4LL/A), A-nömrəsi (A3524), Samsung (SM-S948B/DS)
   const up = text.toUpperCase().replace(/\s*\/\s*A\b/g, "/A").replace(/\b([MN][A-Z0-9]{4})\s+([A-Z]{1,3}\/A)\b/g, "$1$2");
   const part = (up.match(/\b[MN][A-Z0-9]{4}[A-Z]{1,3}\/A\b/) || [])[0];
   const anum = (up.match(/\bA[23]\d{3}\b/) || [])[0];
   const sm = (up.match(/\bSM-[A-Z]\d{3,4}[A-Z0-9]{0,3}(\/DS)?\b/) || [])[0];
-  const kod = [part, anum, sm].filter(Boolean).join(" · ");
-  if (kod) res.modelkod = kod;
-  // FİN: 7 simvol, böyük hərf + rəqəm
+  if (part) res.part = part; if (anum) res.anum = anum; if (sm) res.sm = sm;
   const finRe = /\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{7}\b/;
   let fin = null;
   for (let i = 0; i < lines.length && !fin; i++) {
-    if (/F[İI]N|PIN|Personal\s*No/i.test(lines[i])) {
-      const after = AZ_UP(lines[i].replace(/.*?(F[İI]N|PIN|Personal\s*No\.?)\s*(kod[u]?)?\s*[:/.]?/i, "")).replace(/İ/g, "I");
+    if (/F[İI]N|PIN|Personal\s*No|identifikasiya/i.test(lines[i])) {
+      const after = AZ_UP(lines[i].replace(/.*?(F[İI]N|PIN|Personal\s*No\.?|identifikasiya\s*n[öo]mr[əe]si)\s*(kod[u]?)?\s*[:/.]?/i, "")).replace(/İ/g, "I");
       const cand = (after.match(finRe) || (lines[i + 1] && AZ_UP(lines[i + 1]).replace(/İ/g, "I").match(finRe)) || [])[0];
       if (cand) fin = cand;
     }
   }
   if (!fin) {
     const all = text.replace(/İ/g, "I").match(new RegExp(finRe.source, "g")) || [];
-    fin = all.find((c) => !imeis.some((x) => x.includes(c)) && !/GB$|TB$/.test(c)) || null;
+    fin = all.find((c) => !imeis.some((x) => x.includes(c)) && !/GB$|TB$/.test(c) && !(part || "").startsWith(c) && !/^A[23]\d{3}/.test(c) && !/^AA\d{5}/.test(c)) || null;
   }
   if (fin) res.fin = fin.replace(/O/g, "0");
-  // Ad və soyad (vəsiqədəki "Soyadı / Surname", "Adı / Given name" sətirləri)
-  const isLabel = (l) => /soyad|surname|ad[ıi]\b|given|name|ata|patronym|doğum|birth|cins|sex|vətəndaş|nationality|tarix|date|f[iİ]n|seriya|şəxsiyyət|vəsiqə|identity|respublika|republic/i.test(l);
+  const isLabel = (l) => /soyad|surname|ad[ıi]\b|given|name|ata|patronym|doğum|birth|cins|sex|vətəndaş|nationality|tarix|date|f[iİ]n|seriya|şəxsiyyət|vəsiqə|identity|respublika|republic|azərbaycan|azerbaijan/i.test(l);
+  const NAME = /^[A-Za-zƏəÖöÜüĞğÇçŞşİıI\s-]{2,}$/;
   const valueAfter = (re) => {
     for (let i = 0; i < lines.length; i++) {
       if (re.test(lines[i])) {
         const L = lines[i];
         const same = (L.includes(":") ? L.slice(L.lastIndexOf(":") + 1) : L.replace(/(soyad[ıi]?|surname|given\s*names?|ad[ıi]|name|\/)/gi, "")).trim();
-        if (same && !isLabel(same) && /^[A-Za-zƏəÖöÜüĞğÇçŞşİıI\s-]{2,}$/.test(same)) return same;
+        if (same && !isLabel(same) && NAME.test(same)) return same;
         for (let j = i + 1; j < Math.min(i + 3, lines.length); j++) {
-          if (!isLabel(lines[j]) && /^[A-Za-zƏəÖöÜüĞğÇçŞşİıI\s-]{2,}$/.test(lines[j])) return lines[j];
+          if (!isLabel(lines[j]) && NAME.test(lines[j])) return lines[j];
         }
       }
     }
@@ -515,9 +582,8 @@ function parseOcr(raw) {
   return res;
 }
 
-// Apple part nömrəsinin sonundakı region kodu (məs. MFAB4LL/A → LL = ABŞ)
 const REGION = { LL: "ABŞ", J: "Yaponiya", C: "Kanada", VC: "Kanada", CL: "Kanada", AE: "BƏƏ / Körfəz", AB: "Körfəz ölkələri", AH: "Körfəz ölkələri", CH: "Çin", ZA: "Sinqapur", ZP: "Honkonq", HN: "Hindistan", B: "Böyük Britaniya", ZD: "Avropa", QL: "Avropa", QN: "Avropa", RU: "Rusiya", TU: "Türkiyə", KH: "Koreya", X: "Avstraliya", LZ: "Latın Amerikası", AA: "Asiya" };
-const ESIM_ONLY_17 = ["J", "C", "VC", "CL", "AE", "AB", "AH"]; // 17 Pro / 18 Pro və sonrakılar üçün yalnız eSIM olan regionlar
+const ESIM_ONLY_17 = ["J", "C", "VC", "CL", "AE", "AB", "AH"];
 function simFor(kod, mehsul) {
   const m = /([A-Z]{1,3})\/A\b/.exec(kod || ""); if (!m) return null;
   const rc = m[1].slice(-2) in REGION ? m[1].slice(-2) : m[1].slice(-1) in REGION ? m[1].slice(-1) : m[1];
@@ -541,43 +607,73 @@ function updateSim() {
 $("#modelkod").addEventListener("input", updateSim);
 $("[name=mehsul]").addEventListener("input", updateSim);
 
-async function readPhoto(photo) {
-  const h = $("#h_ocr");
-  if (!set.url) { h.className = "hint bad"; h.textContent = "Avtomatik doldurma üçün Ayarlarda Sheets linki lazımdır"; return; }
-  h.className = "hint"; h.textContent = "⏳ Şəkildəki məlumatlar oxunur...";
+function ocrMsg(cls, html) { const h = $("#h_ocr"); h.className = "ocr " + cls; h.innerHTML = html; const b = h.querySelector("button"); if (b) b.onclick = () => readPhoto(); }
+async function ocrFetch(photo) {
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 40000);
   try {
     const body = new URLSearchParams({ acar: set.key, emr: "ocr", sekil: photo.split(",")[1] });
-    const r = await fetch(set.url, { method: "POST", body });
+    const r = await fetch(set.url, { method: "POST", body, signal: ctl.signal, credentials: "omit", redirect: "follow" });
     const t = await r.text(); let j;
-    try { j = JSON.parse(t); } catch (_) { throw new Error(t.slice(0, 80)); }
+    try { j = JSON.parse(t); } catch (_) { throw new Error(/<html/i.test(t) ? "Google cədvəl linki cavab vermədi" : t.slice(0, 60)); }
     if (!j.ok) throw new Error(j.xeta || "oxunmadı");
-    const f = parseOcr(j.metn);
-    const map = { mehsul: "[name=mehsul]", modelkod: "#modelkod", imei1: "#imei1", imei2: "#imei2", ad: "[name=ad]", fin: "[name=fin]" };
-    const filled = [];
-    Object.entries(map).forEach(([k, sel]) => {
-      const el = $(sel);
-      if (f[k] && !el.value.trim()) { el.value = f[k]; el.classList.add("auto"); filled.push(k); }
-    });
-    ["imei1", "imei2"].forEach(checkImei); updateSim();
-    if (f.modelkod && /\/DS\b/.test(f.modelkod)) $("#sim").value = "2 nano SIM";
-    const names = { modelkod: "model kodu", mehsul: "model", imei1: "IMEI 1", imei2: "IMEI 2", ad: "ad", fin: "FİN" };
-    if (filled.length) { h.className = "hint ok"; h.textContent = "✓ Dolduruldu: " + filled.map((k) => names[k]).join(", ") + " — sarı xanaları yoxla"; }
-    else { h.className = "hint bad"; h.textContent = "Şəkildən məlumat oxunmadı. Xanaları əllə doldur və ya daha aydın çək."; }
-  } catch (e) { h.className = "hint bad"; h.textContent = "Avtomatik oxuma alınmadı (" + (e && e.message ? e.message : "xəta") + "), xanaları əllə doldur."; }
+    return j.metn || "";
+  } catch (e) {
+    if (e.name === "AbortError") throw new Error("çox uzun çəkdi, interneti yoxla");
+    if (e instanceof TypeError) throw new Error("internet və ya Google-a qoşulmaq alınmadı");
+    throw e;
+  } finally { clearTimeout(tm); }
+}
+let readBusy = false;
+async function readPhoto() {
+  const photo = idPhotos.on; if (!photo || readBusy) return;
+  readBusy = true;
+  ocrMsg("busy", '<span class="spin"></span>Şəkil oxunur — barkodlar və yazılar...');
+  const [bcList, ocr] = await Promise.all([
+    bcPromise || Promise.resolve([]),
+    ocrFetch(photo).then((t) => ({ t }), (e) => ({ err: e.message || "xəta" }))
+  ]);
+  const bc = parseBarcodes(bcList);
+  const f = ocr.t ? parseOcr(ocr.t) : {};
+  // barkod daha dəqiqdir: IMEI və part nömrəsi əvvəlcə barkoddan
+  if (bc.imei1) { f.imei1 = bc.imei1; f.imei2 = bc.imei2 || (f.imei2 !== bc.imei1 ? f.imei2 : undefined); }
+  const part = bc.part || f.part, sm = bc.sm || f.sm;
+  const kod = [part, f.anum, sm].filter(Boolean).join(" · ");
+  if (kod) f.modelkod = kod;
+  const map = { mehsul: "[name=mehsul]", modelkod: "#modelkod", imei1: "#imei1", imei2: "#imei2", ad: "[name=ad]", fin: "[name=fin]" };
+  const filled = [];
+  Object.entries(map).forEach(([k, sel]) => {
+    const el = $(sel);
+    if (f[k] && !el.value.trim()) { el.value = f[k]; el.classList.add("auto"); filled.push(k); }
+  });
+  ["imei1", "imei2"].forEach(checkImei); updateSim();
+  if (sm && /\/DS\b/.test(sm)) $("#sim").value = "2 nano SIM";
+  const names = { modelkod: "model kodu", mehsul: "model", imei1: "IMEI 1", imei2: "IMEI 2", ad: "ad", fin: "FİN" };
+  const miss = ["mehsul", "imei1", "ad", "fin"].filter((k) => !$(map[k]).value.trim()).map((k) => names[k]);
+  if (filled.length) {
+    ocrMsg(miss.length ? "bad" : "ok", (miss.length ? "⚠️ " : "✓ ") + "Doldu: " + filled.map((k) => names[k]).join(", ") + (miss.length ? ". Əllə yaz: " + miss.join(", ") : " — sarı xanaları yoxla") + (ocr.err ? " (yazılar oxunmadı: " + ocr.err + ")" : "") + (miss.length ? '<button type="button">Yenidən oxu</button>' : ""));
+    $("#tagFoto").className = "tag ok"; $("#tagFoto").textContent = filled.length + " xana doldu";
+  } else if (ocr.err) {
+    ocrMsg("bad", "Avtomatik oxuma alınmadı: " + ocr.err + '<button type="button">Yenidən oxu</button>');
+  } else {
+    ocrMsg("bad", "Şəkildə məlumat tapılmadı. Daha yaxından, parıltısız çək və ya əllə doldur." + '<button type="button">Yenidən oxu</button>');
+  }
+  readBusy = false;
 }
 document.addEventListener("input", (e) => { if (e.target.classList && e.target.classList.contains("auto")) e.target.classList.remove("auto"); });
 function clearIds() {
-  idPhotos.on = ""; idPhotos.arxa = "";
-  document.querySelectorAll(".idslot").forEach((s) => { s.classList.remove("has"); s.querySelector("img").removeAttribute("src"); });
+  idPhotos.on = ""; idImg = null; bcPromise = null; lastCrop = null;
+  const b = $("#shotBtn"); b.classList.remove("has"); b.querySelector("img").removeAttribute("src");
+  $("#shotT").textContent = "Şəkli çək"; $("#shotS").textContent = "Vəsiqəni qutunun arxasına qoy — IMEI, model, ad və FİN oxunacaq";
+  $("#tagFoto").className = "tag"; $("#tagFoto").textContent = "xanalar özü dolur";
+  $("#h_ocr").className = "ocr"; $("#h_ocr").innerHTML = "";
 }
 
 // Ayarlar
 const set = Object.assign({ url: "", key: "", wa: "", waOn: true, waFin: false }, store.get("ayarlar", {}));
 const DEF_URL = "https://script.google.com/macros/s/AKfycbypjApBUtchWI2FrFzZKwD10Hzw_Ek6uotrlAYRNQ2dvs13G97PNnIDQiqrIxdHTX_y/exec", DEF_KEY = "wtel-7Q4m";
-set.url = DEF_URL; set.key = DEF_KEY; // telefonda köhnə/səhv saxlanmış link və açar istifadə olunmasın
+set.url = DEF_URL; set.key = DEF_KEY;
 $("#url").value = set.url; $("#key").value = set.key;
 $("#wa").value = set.wa; $("#waOn").checked = set.waOn; $("#waFin").checked = set.waFin;
-if (!set.url) $("#settings").style.display = "block";
 $("#gearBtn").addEventListener("click", () => { const s = $("#settings"); s.style.display = s.style.display === "block" ? "none" : "block"; });
 $("#saveSet").addEventListener("click", () => {
   set.url = $("#url").value.trim(); set.key = $("#key").value.trim();
@@ -585,8 +681,7 @@ $("#saveSet").addEventListener("click", () => {
   store.set("ayarlar", set); $("#settings").style.display = "none"; toast("Ayarlar saxlandı");
 });
 
-// İşçilər: ad seçiləndə nömrə avtomatik düşür.
-// Yeni işçi üçün buraya bir sətir əlavə et: { ad: "Ad", nomre: "0xx-xxx-xx-xx" },
+// İşçilər: yeni işçi üçün buraya bir sətir əlavə et: { ad: "Ad", nomre: "0xx-xxx-xx-xx" },
 const ISCILER = [
   { ad: "Elvin Həsənov", nomre: "077-383-22-52" },
   { ad: "Şahmar Abdullayev", nomre: "051-337-18-18" },
@@ -596,29 +691,55 @@ const ISCILER = [
   { ad: "Murad Talıbov", nomre: "" },
   { ad: "Elvina Abdullayeva", nomre: "" },
 ];
+const AVC = ["#2E6BF0", "#F04438", "#F79009", "#12B76A", "#7A5AF8", "#0BA5EC", "#EE46BC"];
 function drawIsc() {
   const sel = $("#satSec"), cur = sel.value || store.get("sonSatici", "");
   sel.innerHTML = '<option value="">Seç...</option>';
   ISCILER.forEach((x) => { const o = document.createElement("option"); o.value = x.ad; o.textContent = x.ad; sel.append(o); });
   if (ISCILER.some((x) => x.ad === cur)) sel.value = cur;
+  const box = $("#sellers"); box.innerHTML = "";
+  ISCILER.forEach((x, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (x.ad === sel.value ? " on" : "");
+    const av = document.createElement("span"); av.className = "av"; av.style.background = AVC[i % AVC.length];
+    av.textContent = x.ad.split(" ").map((p) => p[0]).join("").slice(0, 2);
+    b.append(av, document.createTextNode(x.ad.split(" ")[0] + " " + (x.ad.split(" ")[1] || "")[0] + "."));
+    b.onclick = () => { sel.value = x.ad; store.set("sonSatici", x.ad); drawIsc(); };
+    box.append(b);
+  });
+  const on = box.querySelector(".on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
   fillNom();
 }
 function fillNom() {
   const x = ISCILER.find((y) => y.ad === $("#satSec").value);
   $("#satNom").value = x && x.nomre ? fmt994(x.nomre) : "";
 }
-$("#satSec").addEventListener("change", () => { fillNom(); store.set("sonSatici", $("#satSec").value); });
 drawIsc();
 
-// Tarixçə (yalnız ad və məhsul, şəxsi məlumat saxlanmır)
+// Ödəniş və müddət çipləri
+function pills(selId, boxId, onPick) {
+  const sel = $("#" + selId), box = $("#" + boxId);
+  const draw = () => {
+    box.innerHTML = "";
+    [...sel.options].filter((o) => o.value !== "—").forEach((o) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "pill" + (o.value === sel.value ? " on" : ""); b.textContent = o.textContent;
+      b.onclick = () => { sel.value = sel.value === o.value && selId === "muddet" ? "—" : o.value; draw(); onPick && onPick(); };
+      box.append(b);
+    });
+  };
+  draw(); return draw;
+}
+const drawMud = pills("muddet", "mudPills");
+const drawOd = pills("odenis", "odPills", () => $("#mudWrap").classList.toggle("hide", $("#odenis").value === "Nağd"));
+
+// Tarixçə
 function renderHist() {
   const h = store.get("tarixce", []);
   $("#hist").innerHTML = "";
   if (!h.length) { $("#hist").innerHTML = "<small>Hələ heç nə yoxdur</small>"; return; }
   h.slice(0, 8).forEach((r) => {
-    const d = document.createElement("div");
+    const d = document.createElement("div"); d.className = "it";
     const left = document.createElement("span"); left.textContent = r.ad + " — " + r.mehsul;
-    const st = document.createElement("span"); st.className = "state" + (r.ok ? "" : " err"); st.textContent = r.ok ? r.vaxt : "göndərilmədi";
+    const st = document.createElement("span"); st.className = "state" + (r.ok ? "" : " err"); st.textContent = r.ok ? r.vaxt : "növbədə";
     d.append(left, st); $("#hist").append(d);
   });
 }
@@ -638,7 +759,6 @@ function calcBorc() {
 }
 $("#odenen").addEventListener("input", calcBorc);
 $("[name=qiymet]").addEventListener("input", () => { if ($("#borcVar").checked) calcBorc(); });
-// Azərbaycanca təqvim
 const AYLAR = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "İyun", "İyul", "Avqust", "Sentyabr", "Oktyabr", "Noyabr", "Dekabr"];
 const GUNLER = ["B.e", "Ç.a", "Ç", "C.a", "C", "Ş", "B"];
 const iso = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -650,7 +770,7 @@ function setBorcDate(d) {
 }
 function drawCal() {
   const c = $("#cal"); c.innerHTML = "";
-  const top = document.createElement("div"); top.className = "top";
+  const top = document.createElement("div"); top.className = "ct";
   const prev = document.createElement("button"); prev.type = "button"; prev.textContent = "‹";
   const next = document.createElement("button"); next.type = "button"; next.textContent = "›";
   const t = document.createElement("span"); t.textContent = AYLAR[calM] + " " + calY;
@@ -695,7 +815,6 @@ function azDate(v) { if (!v) return ""; const [y, m, d] = v.split("-"); return +
 // WhatsApp mesajı
 function waMessage(d) {
   const v = (k) => (d.get(k) || "").toString().trim();
-  const now = new Date();
   const L = [];
   L.push("*👤 Müştəri*", "Ad, soyad: " + v("ad"), "Mobil nömrə: " + v("nomre"));
   if (set.waFin && v("fin")) L.push("FİN: " + v("fin"));
@@ -717,64 +836,113 @@ function waMessage(d) {
   if (v("satici")) L.push("", "🧑‍💼 Satıcı: " + v("satici"));
   return L.join("\n");
 }
-// Şəkilli göndərmə: vəsiqə şəkli + altında yazı (WhatsApp-da şəklin altındakı mətn kimi)
+// Şəkil + altında məlumat bir şəkildə (WhatsApp mətni atsa belə, məlumat şəkildə qalır)
+function composeCard(text) {
+  if (!idImg || !idImg.complete || !idImg.naturalWidth) return idPhotos.on;
+  const W = 1080, pad = 44, iw = W - pad * 2, ih = Math.round(idImg.naturalHeight * iw / idImg.naturalWidth);
+  const lines = text.replace(/\*/g, "").split("\n");
+  const lh = 40, th = lines.length * lh + 40;
+  const c = document.createElement("canvas"); c.width = W; c.height = pad + ih + 30 + th + pad;
+  const x = c.getContext("2d");
+  x.fillStyle = "#0B1734"; x.fillRect(0, 0, W, c.height);
+  x.drawImage(idImg, pad, pad, iw, ih);
+  x.fillStyle = "#fff"; const ty = pad + ih + 30;
+  x.beginPath(); if (x.roundRect) x.roundRect(pad, ty, iw, th, 24); else x.rect(pad, ty, iw, th); x.fill();
+  lines.forEach((l, i) => {
+    const head = /^(👤|📱|💳|⚠️)/.test(l);
+    x.font = (head ? "800 " : "500 ") + "30px system-ui,-apple-system,Roboto,sans-serif";
+    x.fillStyle = /BORC|Qalan borc|Ödəmə tarixi/.test(l) ? "#D92D20" : head ? "#2160E8" : "#0E1626";
+    x.fillText(l, pad + 28, ty + 46 + i * lh, iw - 56);
+  });
+  return c.toDataURL("image/jpeg", 0.86);
+}
 let pendingShare = null;
 function dataUrlToFile(u, name) {
   const [h, b] = u.split(","), bin = atob(b), arr = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
   return new File([arr], name, { type: h.slice(5, h.indexOf(";")) });
 }
-async function sharePhoto() {
-  if (!pendingShare) return;
-  const { text, file } = pendingShare;
-  try { await navigator.clipboard.writeText(text); } catch (e) {}
-  try {
-    await navigator.share({ files: [file], text });
-    closeShare();
-  } catch (e) {
-    if (e && e.name === "AbortError") return; // istifadəçi ləğv etdi
-    toast("Şəkil paylaşılmadı, yalnız mətn göndərilir"); closeShare(); openWa(text);
-  }
+function copyText(t) { try { navigator.clipboard && navigator.clipboard.writeText(t).catch(() => {}); } catch (e) {} }
+// Paylaşım pəncərəsini dərhal açır (düymə basılan anda). Alınmasa, ikinci düymə ilə təklif edir.
+function shareNow(text, img) {
+  const file = dataUrlToFile(img, "satis.jpg");
+  if (!(navigator.canShare && navigator.canShare({ files: [file] }))) return false; // şəkil paylaşımı yoxdur — mətn wa.me ilə gedəcək
+  pendingShare = { text, file, img };
+  copyText(text);
+  navigator.share({ files: [file], text }).then(() => closeShare(), (e) => {
+    if (e && e.name === "AbortError") { showShareBox(); return; }
+    showShareBox();
+  });
+  return true;
 }
-function showShare(text, photo) {
-  const file = dataUrlToFile(photo, "vesiqe.jpg");
-  if (!(navigator.canShare && navigator.canShare({ files: [file] }))) { openWa(text); return; }
-  pendingShare = { text, file };
-  $("#shareImg").src = photo; $("#share").classList.add("on");
+function showShareBox() { if (!pendingShare) return; $("#shareImg").src = pendingShare.img; $("#share").classList.add("on"); }
+async function shareAgain() {
+  if (!pendingShare) return;
+  const { text, file } = pendingShare; copyText(text);
+  try { await navigator.share({ files: [file], text }); closeShare(); }
+  catch (e) { if (e && e.name === "AbortError") return; toast("Şəkil paylaşılmadı, yalnız mətn göndərilir"); closeShare(); openWa(text); }
 }
 function closeShare() { pendingShare = null; $("#share").classList.remove("on"); }
 function openWa(text) {
   const base = set.wa ? "https://wa.me/" + set.wa : "https://wa.me/";
   window.location.href = base + "?text=" + encodeURIComponent(text);
 }
-
-$("#shareGo").addEventListener("click", sharePhoto);
+$("#shareGo").addEventListener("click", shareAgain);
 $("#shareNo").addEventListener("click", closeShare);
 
-// Göndərmə
-$("#f").addEventListener("submit", async (e) => {
+// Cədvələ göndərmə + internet olmayanda növbə
+async function postSheet(params) {
+  await fetch(set.url, { method: "POST", mode: "no-cors", body: new URLSearchParams(params) });
+}
+function queueAdd(params, rec) {
+  const q = store.get("novbe", []); q.push({ p: params, r: rec });
+  if (!store.set("novbe", q)) { delete params.vesiqe_on; q[q.length - 1] = { p: params, r: rec }; store.set("novbe", q); }
+}
+async function flushQueue() {
+  const q = store.get("novbe", []); if (!q.length || !navigator.onLine) return;
+  const left = [];
+  for (const it of q) { try { await postSheet(it.p); markHist(it.r, true); } catch (e) { left.push(it); } }
+  store.set("novbe", left);
+  if (q.length > left.length) toast("✓ Növbədəki " + (q.length - left.length) + " satış cədvələ göndərildi");
+}
+function markHist(rec, ok) {
+  const h = store.get("tarixce", []); const i = h.findIndex((x) => x.id === rec.id);
+  if (i >= 0) h[i].ok = ok; else h.unshift(Object.assign({}, rec, { ok }));
+  store.set("tarixce", h.slice(0, 30)); renderHist();
+}
+window.addEventListener("online", flushQueue);
+setTimeout(flushQueue, 1500);
+
+function resetForm() {
+  $("#f").reset(); ["imei1", "imei2"].forEach(checkImei); toggleBorc(); setBorcDate(null); drawIsc(); drawOd(); drawMud();
+  $("#mudWrap").classList.add("hide"); nomreEl.value = "+994 "; $("#h_borc").textContent = ""; clearIds(); $("#h_sim").textContent = "";
+  document.querySelectorAll(".auto").forEach((x) => x.classList.remove("auto"));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$("#f").addEventListener("submit", (e) => {
   e.preventDefault();
-  if (!set.url) { $("#settings").style.display = "block"; toast("Əvvəlcə Ayarlarda Sheets linkini yaz"); return; }
+  if (!$("#satSec").value) { toast("Yuxarıdan satıcını seç"); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  for (const n of ["mehsul", "imei1", "ad"]) { const el = $(`[name=${n}]`); if (!el.value.trim()) { toast("Bu xananı doldur"); el.focus(); return; } }
   if (!checkImei("imei1") || !checkImei("imei2")) { toast("IMEI-ni yoxla"); return; }
   if (nomreEl.value.replace(/\D/g, "").length !== 12) { toast("Müştərinin nömrəsini tam yaz"); nomreEl.focus(); return; }
+  if ($("#borcVar").checked && !$("#borc").value) { toast("Qalan borcu yaz"); $("#borc").focus(); return; }
   if ($("#borcVar").checked && !$("#borctarix").value) { toast("Borcun ödəmə tarixini seç"); $("#borcGoster").click(); return; }
   const data = new FormData(e.target);
   data.set("fin", (data.get("fin") || "").toUpperCase());
-  data.append("acar", set.key);
-  if (idPhotos.on) data.append("vesiqe_on", idPhotos.on.split(",")[1]);
-  const btn = $("#sub"); btn.disabled = true; btn.textContent = "Göndərilir...";
-  const rec = { ad: data.get("ad"), mehsul: data.get("mehsul"), vaxt: String(new Date().getHours()).padStart(2, "0") + ":" + String(new Date().getMinutes()).padStart(2, "0"), ok: false };
-  try {
-    await fetch(set.url, { method: "POST", mode: "no-cors", body: new URLSearchParams(data) });
-    rec.ok = true; toast("✓ Cədvələ göndərildi");
-    const msg = waMessage(data);
-    const photoKeep = idPhotos.on;
-    e.target.reset(); ["imei1", "imei2"].forEach(checkImei); toggleBorc(); setBorcDate(null); drawIsc(); nomreEl.value = "+994 "; $("#h_borc").textContent = ""; clearIds(); $("#h_ocr").textContent = ""; $("#h_sim").textContent = ""; document.querySelectorAll(".auto").forEach((x) => x.classList.remove("auto"));
-    const photo = photoKeep;
-    if (set.waOn) { if (photo) showShare(msg, photo); else setTimeout(() => openWa(msg), 600); }
-  } catch (err) { toast("Göndərilmədi. İnterneti yoxla və yenidən cəhd et.", 4000); }
-  const h = store.get("tarixce", []); h.unshift(rec); store.set("tarixce", h.slice(0, 30)); renderHist();
-  btn.disabled = false; btn.textContent = "Cədvələ göndər";
+  const params = Object.fromEntries(data.entries()); params.acar = set.key;
+  if (idPhotos.on) params.vesiqe_on = idPhotos.on.split(",")[1];
+  const now = new Date();
+  const rec = { id: now.getTime(), ad: data.get("ad"), mehsul: data.get("mehsul"), vaxt: String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0") };
+  const msg = waMessage(data);
+  // 1) WhatsApp — elə bu toxunuşda açılır
+  let waLater = false;
+  if (set.waOn) { if (idPhotos.on) waLater = !shareNow(msg, composeCard(msg)); else waLater = true; }
+  // 2) Cədvəl — arxa planda; internet yoxdursa növbəyə düşür
+  const btn = $("#sub"); btn.disabled = true;
+  postSheet(params).then(() => { markHist(rec, true); toast("✓ Cədvələ yazıldı"); }, () => { queueAdd(params, rec); markHist(rec, false); toast("İnternet yoxdur — satış növbədə saxlandı, sonra özü göndəriləcək", 4500); })
+    .finally(() => { btn.disabled = false; if (waLater) setTimeout(() => openWa(msg), 300); });
+  resetForm();
 });
 </script>
 </body>
