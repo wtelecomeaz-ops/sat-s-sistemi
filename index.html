@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0B1734">
 <title>W telecom — Satış</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
-<script defer src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+
 <style>
 :root{--bg:#EDF1F7;--card:#FFFFFF;--ink:#0E1626;--mute:#647089;--line:#DCE3EE;--navy:#0B1734;--acc:#2160E8;--acc2:#E7EEFD;--warn:#D92D20;--ok:#079455;--amber:#F79009;--r:20px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -133,7 +133,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     <div class="logo"><div class="w">W</div><div>telecom <small>· satış</small><div class="dots"><i style="background:#2E6BF0"></i><i style="background:#F04438"></i><i style="background:#F79009"></i><i style="background:#12B76A"></i><i style="background:#7A5AF8"></i></div></div></div>
     <button class="gear" id="gearBtn" type="button" aria-label="Ayarlar">⚙</button>
   </div>
-  <div class="slabel">Satıcı <span style="float:right;opacity:.7;text-transform:none;letter-spacing:0">v 15.12 · seriya 2</span></div>
+  <div class="slabel">Satıcı <span style="float:right;opacity:.7;text-transform:none;letter-spacing:0">v 15.12 · 3</span></div>
   <div class="sellers" id="sellers"></div>
 </header>
 
@@ -219,7 +219,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 </div>
 
 <div class="card hist"><div class="ch"><b>🕘</b><h2>Son göndərilənlər</h2></div><div id="hist"><small>Hələ heç nə yoxdur</small></div></div>
-<div class="bar"><button class="submit" id="sub" type="submit">Göndər <small>cədvəl + şəkil WhatsApp-a</small></button></div>
+<div class="bar"><button class="submit" id="sub" type="submit">Göndər <small>cədvəl + WhatsApp</small></button></div>
 </form>
 </main>
 
@@ -235,7 +235,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 <div id="share"><div class="sbox">
   <div class="ptitle" style="color:var(--ink)">✓ Cədvələ yazıldı</div>
   <img id="shareImg" alt="">
-  <div class="pnote" style="color:var(--mute)">Yalnız şəkil WhatsApp-a gedəcək.</div>
+  <div class="pnote" style="color:var(--mute)">Şəkil və altında bütün məlumat bir şəkil kimi WhatsApp-a gedəcək.</div>
   <button type="button" class="wabtn" id="shareGo">WhatsApp-a göndər</button>
   <button type="button" class="later" id="shareNo">Göndərmə</button>
 </div></div>
@@ -271,38 +271,53 @@ function checkImei(id) {
 $("#imei1").addEventListener("input", (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ""); checkImei("imei1"); });
 $("#imei2").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, ""); checkImei("imei2"); });
 
-// Kamera ilə tək barkod skanı (IMEI)
-let reader = null, target = null;
+// Kamera ilə tək barkod skanı (IMEI / seriya) — sürətli wasm oxuyucu
+let camStream = null, target = null, camOn = false;
 function extractImei(text) {
   const m = String(text).match(/\d{15}/g) || [];
   return m.find(luhn) || null;
 }
 async function openCam(t) {
-  target = t;
-  if (!window.ZXing) { toast("Skaner yüklənmədi, interneti yoxla"); return; }
-  $("#cam").classList.add("on");
-  const hints = new Map();
-  hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.CODE_128, ZXing.BarcodeFormat.CODE_39, ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.QR_CODE, ZXing.BarcodeFormat.DATA_MATRIX]);
-  hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
-  reader = new ZXing.BrowserMultiFormatReader(hints, 250);
+  target = t; $("#cam").classList.add("on"); camOn = true;
+  const Zp = loadZw();
   try {
-    await reader.decodeFromConstraints({ video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } } }, "vid", (res) => {
-      if (!res) return;
-      const txt = res.getText(); let imei = extractImei(txt), kind = "IMEI";
-      if (!imei && target === "imei1") { imei = serialFromCodes([txt]); kind = "Seriya"; }
-      if (imei) {
-        const el = $("#" + target); el.value = imei; checkImei(target);
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    const v = $("#vid"); v.srcObject = camStream; await v.play();
+  } catch (e) { closeCam(); toast("Kameraya icazə verilmədi. Brauzer ayarlarından icazə ver.", 4000); return; }
+  const Z = await Zp; if (!Z) { closeCam(); toast("Skaner yüklənmədi, interneti yoxla"); return; }
+  const v = $("#vid"), c = document.createElement("canvas"), x = c.getContext("2d", { willReadFrequently: true });
+  const opt = { formats: ["Code128", "Code39", "EAN-13", "UPC-A", "DataMatrix", "QRCode"], tryHarder: true, tryRotate: true, maxNumberOfSymbols: 4 };
+  const tick = async () => {
+    if (!camOn) return;
+    if (v.videoWidth) {
+      const g = camRect(v); c.width = Math.round(g.w); c.height = Math.round(g.h);
+      x.drawImage(v, g.x, g.y, g.w, g.h, 0, 0, c.width, c.height);
+      let codes = [];
+      try { codes = ((await Z.readBarcodes(x.getImageData(0, 0, c.width, c.height), opt)) || []).map((r) => String(r.text || "").trim()); } catch (e) {}
+      let val = null, kind = "IMEI";
+      for (const t of codes) { val = extractImei(t); if (val) break; }
+      if (!val && target === "imei1") { val = serialFromCodes(codes); kind = "Seriya"; }
+      if (val && camOn) {
+        const el = $("#" + target); el.value = val; el.classList.remove("auto"); checkImei(target);
         if (navigator.vibrate) navigator.vibrate(80);
-        toast(kind + " oxundu: " + imei);
-        closeCam();
+        toast(kind + " oxundu: " + val); closeCam(); return;
       }
-    });
-  } catch (e) {
-    closeCam();
-    toast("Kameraya icazə verilmədi. Brauzer ayarlarından icazə ver.", 4000);
-  }
+    }
+    setTimeout(tick, 60);
+  };
+  tick();
 }
-function closeCam() { $("#cam").classList.remove("on"); if (reader) { reader.reset(); reader = null; } }
+// Ekrandakı çərçivənin (üstündə və altında bir az ehtiyatla) videodakı yeri
+function camRect(v) {
+  const box = $("#cam").getBoundingClientRect(), g = document.querySelector("#cam .frame").getBoundingClientRect();
+  const sc = Math.max(box.width / v.videoWidth, box.height / v.videoHeight);
+  const ox = (v.videoWidth * sc - box.width) / 2, oy = (v.videoHeight * sc - box.height) / 2;
+  let x = (g.left - box.left + ox) / sc, y = (g.top - box.top + oy) / sc, w = g.width / sc, h = g.height / sc;
+  y -= h * 0.6; h *= 2.2; x = 0; w = v.videoWidth; // eni tam götürülür — uzun barkod kəsilməsin
+  x = Math.max(0, x); y = Math.max(0, y); w = Math.min(v.videoWidth - x, w); h = Math.min(v.videoHeight - y, h);
+  return { x, y, w, h };
+}
+function closeCam() { camOn = false; $("#cam").classList.remove("on"); if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; } }
 document.querySelectorAll(".scan[data-t]").forEach((b) => b.addEventListener("click", () => openCam(b.dataset.t)));
 $("#camClose").addEventListener("click", closeCam);
 
@@ -406,7 +421,7 @@ function setIdMode(m) {
 }
 document.querySelectorAll(".idmode button").forEach((b) => b.addEventListener("click", () => setIdMode(b.dataset.m)));
 async function openIdCam(side) {
-  idSide = side; loadCv(); loadZw(); setIdMode(idMode);
+  idSide = side; loadZw(); setIdMode(idMode);
   try { fetch(set.url + "?isit=1", { mode: "no-cors", credentials: "omit" }).catch(() => {}); } catch (e) {}
   $("#idcam").classList.add("on");
   try {
@@ -471,35 +486,32 @@ function warpCard(cv, src, pts, out, mode) {
   else { out.width = W; out.height = H; }
   ctx.drawImage(tmp, 0, 0);
 }
-async function processPhoto(crop, g, retryText) {
-  const out = $("#idout"); let found = false; const mode = idMode;
-  lastCrop = crop; bcPromise = readBarcodesFrom(crop); // barkodlar paralel oxunur
-  $("#ptitle").textContent = mode === "qutu" ? "Qutu + vəsiqə" : "Vəsiqə — ön tərəf";
-  $("#pnote").textContent = "Kənarlar axtarılır..."; $("#idprev").classList.add("on");
-  const fw = mode === "kart" ? ID_W : Math.round(1600 * g.w / Math.max(g.w, g.h)), fh = mode === "kart" ? ID_H : Math.round(1600 * g.h / Math.max(g.w, g.h));
-  out.width = fw; out.height = fh; out.getContext("2d").drawImage(crop, g.x, g.y, g.w, g.h, 0, 0, fw, fh);
-  const ok = await loadCv();
-  if (ok) {
-    try {
-      const cv = window.cv, src = cv.imread(crop);
-      const pts = findCard(cv, src);
-      if (pts) { warpCard(cv, src, pts, out, mode); found = true; }
-      src.delete();
-    } catch (e) { found = false; }
-  }
-  $("#pnote").textContent = found ? (mode === "qutu" ? "✓ Qutu və vəsiqə avtomatik kəsildi" : "✓ Vəsiqə avtomatik seçildi") : retryText;
+// Şəkil çəkilən kimi forma qayıdır və oxuma başlayır (OpenCV yüklənmir — sürət üçün)
+function usePhoto(crop, g) {
+  const k = Math.min(1, 1800 / Math.max(g.w, g.h));
+  const out = document.createElement("canvas"); out.width = Math.round(g.w * k); out.height = Math.round(g.h * k);
+  out.getContext("2d").drawImage(crop, g.x, g.y, g.w, g.h, 0, 0, out.width, out.height);
+  bcPromise = readBarcodesFrom(crop); // barkodlar tam ölçülü şəkildən
+  idPhotos.on = out.toDataURL("image/jpeg", 0.88);
+  // Google oxuması üçün kiçik nüsxə — daha tez yüklənir və oxunur
+  const k2 = Math.min(1, 1400 / Math.max(out.width, out.height)), sm = document.createElement("canvas");
+  sm.width = Math.round(out.width * k2); sm.height = Math.round(out.height * k2); sm.getContext("2d").drawImage(out, 0, 0, sm.width, sm.height);
+  idPhotos.ocr = sm.toDataURL("image/jpeg", 0.85);
+  idImg = new Image(); idImg.src = idPhotos.on;
+  const b = $("#shotBtn"); b.querySelector("img").src = idPhotos.on; b.classList.add("has");
+  $("#shotT").textContent = "Şəkil çəkildi"; $("#shotS").textContent = "Yenidən çəkmək üçün toxun";
+  readPhoto(true);
 }
 async function shootId() {
   const v = $("#idvid"); if (!v.videoWidth) return;
-  $("#idShot").disabled = true;
   const g = guideRect(v);
-  const pad = 0.18, x = Math.max(0, g.x - g.w * pad), y = Math.max(0, g.y - g.h * pad);
+  const pad = 0.06, x = Math.max(0, g.x - g.w * pad), y = Math.max(0, g.y - g.h * pad);
   const w = Math.min(v.videoWidth - x, g.w * (1 + 2 * pad)), h = Math.min(v.videoHeight - y, g.h * (1 + 2 * pad));
   const crop = document.createElement("canvas"); crop.width = Math.round(w); crop.height = Math.round(h);
   crop.getContext("2d").drawImage(v, x, y, w, h, 0, 0, crop.width, crop.height);
+  if (navigator.vibrate) navigator.vibrate(40);
   closeIdCam();
-  await processPhoto(crop, { x: g.x - x, y: g.y - y, w: g.w, h: g.h }, "Kənarlar tapılmadı, çərçivəyə görə kəsildi. Lazım olsa, yenidən çək.");
-  $("#idShot").disabled = false;
+  usePhoto(crop, { x: 0, y: 0, w: crop.width, h: crop.height });
 }
 $("#idGal").addEventListener("click", () => $("#idFile").click());
 $("#idFile").addEventListener("change", async (e) => {
@@ -511,26 +523,12 @@ $("#idFile").addEventListener("change", async (e) => {
     const k = Math.min(1, 2560 / Math.max(bmp.width, bmp.height));
     const crop = document.createElement("canvas"); crop.width = Math.round(bmp.width * k); crop.height = Math.round(bmp.height * k);
     crop.getContext("2d").drawImage(bmp, 0, 0, crop.width, crop.height);
-    let g = { x: 0, y: 0, w: crop.width, h: crop.height };
-    if (idMode === "kart") {
-      const r = ID_W / ID_H; let w = crop.width, h = w / r; if (h > crop.height) { h = crop.height; w = h * r; }
-      g = { x: (crop.width - w) / 2, y: (crop.height - h) / 2, w, h };
-    }
-    await processPhoto(crop, g, "Kənarlar tapılmadı, şəkil olduğu kimi götürüldü.");
+    usePhoto(crop, { x: 0, y: 0, w: crop.width, h: crop.height });
   } catch (err) { toast("Şəkil açılmadı, başqa şəkil seç"); }
 });
 $("#shotBtn").addEventListener("click", () => openIdCam("on"));
 $("#idClose").addEventListener("click", closeIdCam);
 $("#idShot").addEventListener("click", shootId);
-$("#idRetry").addEventListener("click", () => { $("#idprev").classList.remove("on"); openIdCam(idSide); });
-$("#idOk").addEventListener("click", () => {
-  idPhotos.on = $("#idout").toDataURL("image/jpeg", 0.88);
-  idImg = new Image(); idImg.src = idPhotos.on;
-  const b = $("#shotBtn"); b.querySelector("img").src = idPhotos.on; b.classList.add("has");
-  $("#shotT").textContent = "Şəkil çəkildi"; $("#shotS").textContent = "Yenidən çəkmək üçün toxun";
-  $("#idprev").classList.remove("on");
-  readPhoto();
-});
 
 // ===== Şəkildən oxunan mətni xanalara ayırmaq =====
 const AZ_UP = (s) => s.toLocaleUpperCase("az");
@@ -636,7 +634,7 @@ function updateSim() {
 $("#modelkod").addEventListener("input", updateSim);
 $("[name=mehsul]").addEventListener("input", updateSim);
 
-function ocrMsg(cls, html) { const h = $("#h_ocr"); h.className = "ocr " + cls; h.innerHTML = html; const b = h.querySelector("button"); if (b) b.onclick = () => readPhoto(); }
+function ocrMsg(cls, html) { const h = $("#h_ocr"); h.className = "ocr " + cls; h.innerHTML = html; const b = h.querySelector("button"); if (b) b.onclick = () => readPhoto(false); }
 async function ocrFetch(photo) {
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 40000);
   try {
@@ -652,45 +650,55 @@ async function ocrFetch(photo) {
     throw e;
   } finally { clearTimeout(tm); }
 }
-let readBusy = false;
-async function readPhoto() {
-  const photo = idPhotos.on; if (!photo || readBusy) return;
-  readBusy = true;
-  ocrMsg("busy", '<span class="spin"></span>Şəkil oxunur — barkodlar və yazılar...');
-  const [bcList, ocr] = await Promise.all([
-    bcPromise || Promise.resolve([]),
-    ocrFetch(photo).then((t) => ({ t }), (e) => ({ err: e.message || "xəta" }))
-  ]);
-  const bc = parseBarcodes(bcList);
-  const f = ocr.t ? parseOcr(ocr.t) : {};
-  // barkod daha dəqiqdir: IMEI və part nömrəsi əvvəlcə barkoddan
-  if (bc.imei1) { f.imei1 = bc.imei1; f.imei2 = bc.imei2 || (f.imei2 !== bc.imei1 ? f.imei2 : undefined); }
-  if (!f.imei1) { const sr = serialFromCodes(bcList, f.serial) || f.serial; if (sr) { f.imei1 = sr; f.isSerial = true; } }
-  const part = bc.part || f.part, sm = bc.sm || f.sm;
-  const kod = [part, f.anum, sm].filter(Boolean).join(" · ");
-  if (kod) f.modelkod = kod;
-  const map = { mehsul: "[name=mehsul]", modelkod: "#modelkod", imei1: "#imei1", imei2: "#imei2", ad: "[name=ad]", fin: "[name=fin]" };
-  const filled = [];
-  Object.entries(map).forEach(([k, sel]) => {
+let readBusy = false, readId = 0;
+const FMAP = { mehsul: "[name=mehsul]", modelkod: "#modelkod", imei1: "#imei1", imei2: "#imei2", ad: "[name=ad]", fin: "[name=fin]" };
+function fillFields(f) {
+  const done = [];
+  Object.entries(FMAP).forEach(([k, sel]) => {
     const el = $(sel);
-    if (f[k] && !el.value.trim()) { el.value = f[k]; el.classList.add("auto"); filled.push(k); }
+    if (f[k] && (!el.value.trim() || el.classList.contains("auto"))) { if (el.value !== f[k]) el.value = f[k]; el.classList.add("auto"); done.push(k); }
   });
   ["imei1", "imei2"].forEach(checkImei); updateSim();
-  if (sm && /\/DS\b/.test(sm)) $("#sim").value = "2 nano SIM";
-  const names = { modelkod: "model kodu", mehsul: "model", imei1: f.isSerial ? "seriya nömrəsi" : "IMEI 1", imei2: "IMEI 2", ad: "ad", fin: "FİN" };
-  const miss = ["mehsul", "imei1", "ad", "fin"].filter((k) => !$(map[k]).value.trim()).map((k) => names[k]);
-  if (filled.length) {
-    ocrMsg(miss.length ? "bad" : "ok", (miss.length ? "⚠️ " : "✓ ") + "Doldu: " + filled.map((k) => names[k]).join(", ") + (miss.length ? ". Əllə yaz: " + miss.join(", ") : " — sarı xanaları yoxla") + (ocr.err ? " (yazılar oxunmadı: " + ocr.err + ")" : "") + (miss.length ? '<button type="button">Yenidən oxu</button>' : ""));
-    $("#tagFoto").className = "tag ok"; $("#tagFoto").textContent = filled.length + " xana doldu";
-  } else if (ocr.err) {
-    ocrMsg("bad", "Avtomatik oxuma alınmadı: " + ocr.err + '<button type="button">Yenidən oxu</button>');
-  } else {
-    ocrMsg("bad", "Şəkildə məlumat tapılmadı. Daha yaxından, parıltısız çək və ya əllə doldur." + '<button type="button">Yenidən oxu</button>');
-  }
-  readBusy = false;
+  return done;
+}
+function setBusy(on) { const b = $("#sub"); b.disabled = on; b.firstChild.textContent = on ? "Şəkil oxunur… " : "Göndər "; }
+async function readPhoto(fresh) {
+  const photo = idPhotos.on; if (!photo) return;
+  const my = ++readId; readBusy = true; setBusy(true);
+  if (fresh) Object.values(FMAP).forEach((sel) => { const el = $(sel); if (el.classList.contains("auto")) { el.value = ""; el.classList.remove("auto"); } });
+  ocrMsg("busy", '<span class="spin"></span>Barkodlar oxunur...');
+  const ocrP = ocrFetch(idPhotos.ocr || photo).then((t) => ({ t }), (e) => ({ err: e.message || "xəta" }));
+  // 1) barkodlar — 1–2 saniyə, dərhal yazılır
+  const bcList = await (bcPromise || Promise.resolve([]));
+  if (my !== readId) return;
+  const bc = parseBarcodes(bcList);
+  const f = {};
+  if (bc.imei1) { f.imei1 = bc.imei1; if (bc.imei2) f.imei2 = bc.imei2; } else if (bc.serial) { f.imei1 = bc.serial; f.isSerial = true; }
+  if (bc.part || bc.sm) f.modelkod = [bc.part, bc.sm].filter(Boolean).join(" · ");
+  const filled = new Set(fillFields(f));
+  ocrMsg("busy", '<span class="spin"></span>' + (filled.size ? "✓ " + filled.size + " xana barkoddan doldu. Ad və FİN oxunur..." : "Yazılar oxunur (ad, FİN, model)..."));
+  // 2) yazılar — Google OCR
+  const ocr = await ocrP;
+  if (my !== readId) return;
+  const o = ocr.t ? parseOcr(ocr.t) : {};
+  if (!f.imei1) { if (o.imei1) { f.imei1 = o.imei1; f.imei2 = o.imei2; } else { const sr = serialFromCodes(bcList, o.serial) || o.serial; if (sr) { f.imei1 = sr; f.isSerial = true; } } }
+  const kod = [bc.part || o.part, o.anum, bc.sm || o.sm].filter(Boolean).join(" · ");
+  if (kod) f.modelkod = kod;
+  ["mehsul", "ad", "fin"].forEach((k) => { if (o[k]) f[k] = o[k]; });
+  fillFields(f).forEach((k) => filled.add(k));
+  const sm = bc.sm || o.sm; if (sm && /\/DS\b/.test(sm)) $("#sim").value = "2 nano SIM";
+  const names = { modelkod: "model kodu", mehsul: "model", imei1: /^\d{15}$/.test($("#imei1").value) ? "IMEI 1" : "seriya", imei2: "IMEI 2", ad: "ad", fin: "FİN" };
+  const miss = ["mehsul", "imei1", "ad", "fin"].filter((k) => !$(FMAP[k]).value.trim()).map((k) => names[k]);
+  const retry = '<button type="button">Yenidən oxu</button>';
+  if (filled.size) {
+    ocrMsg(miss.length ? "bad" : "ok", (miss.length ? "⚠️ " : "✓ ") + "Doldu: " + [...filled].map((k) => names[k]).join(", ") + (miss.length ? ". Əllə yaz və ya yenidən çək: " + miss.join(", ") : " — sarı xanaları yoxla") + (ocr.err ? " (yazılar: " + ocr.err + ")" : "") + (miss.length ? retry : ""));
+    $("#tagFoto").className = "tag ok"; $("#tagFoto").textContent = filled.size + " xana doldu";
+  } else ocrMsg("bad", (ocr.err ? "Oxuma alınmadı: " + ocr.err : "Şəkildə məlumat tapılmadı — daha yaxından, parıltısız çək") + retry);
+  readBusy = false; setBusy(false);
 }
 document.addEventListener("input", (e) => { if (e.target.classList && e.target.classList.contains("auto")) e.target.classList.remove("auto"); });
 function clearIds() {
+  readId++; readBusy = false; setBusy(false);
   idPhotos.on = ""; idImg = null; bcPromise = null; lastCrop = null;
   const b = $("#shotBtn"); b.classList.remove("has"); b.querySelector("img").removeAttribute("src");
   $("#shotT").textContent = "Şəkli çək"; $("#shotS").textContent = "Vəsiqəni qutunun arxasına qoy — IMEI, model, ad və FİN oxunacaq";
@@ -975,7 +983,7 @@ $("#f").addEventListener("submit", (e) => {
   const msg = waMessage(data);
   // 1) WhatsApp — elə bu toxunuşda açılır
   let waLater = false;
-  if (set.waOn && idPhotos.on && !shareNow(idPhotos.on)) toast("Bu brauzer şəkli WhatsApp-a göndərə bilmir", 4000);
+  if (set.waOn && idPhotos.on && !shareNow(composeCard(msg))) toast("Bu brauzer şəkli WhatsApp-a göndərə bilmir", 4000);
   // 2) Cədvəl — arxa planda; internet yoxdursa növbəyə düşür
   const btn = $("#sub"); btn.disabled = true;
   postSheet(params).then(() => { markHist(rec, true); toast("✓ Cədvələ yazıldı"); }, () => { queueAdd(params, rec); markHist(rec, false); toast("İnternet yoxdur — satış növbədə saxlandı, sonra özü göndəriləcək", 4500); })
