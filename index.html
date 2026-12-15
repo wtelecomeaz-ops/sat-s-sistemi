@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0B1734">
 <title>W telecom — Satış</title>
-<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
+<script defer src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <style>
 :root{--bg:#EDF1F7;--card:#FFFFFF;--ink:#0E1626;--mute:#647089;--line:#DCE3EE;--navy:#0B1734;--acc:#2160E8;--acc2:#E7EEFD;--warn:#D92D20;--ok:#079455;--amber:#F79009;--r:20px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -190,10 +191,14 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 <div class="card">
   <div class="ch"><b>4</b><h2>Ödəniş</h2></div>
   <div class="row">
-    <div style="flex:1.6"><label>Ödəniş növü</label><select name="odenis" id="odenis"><option>Nağd</option><option>TamKart (ABB)</option><option>BirKart</option><option>ABB Daxili</option><option>BirBank Daxili</option><option>BolKart</option><option>Ukart</option><option>LeoKart</option></select></div>
+    <div style="flex:1.6"><label>Ödəniş növü</label><select name="odenis" id="odenis"><option>Nağd</option><option>Kart (POS terminal)</option><option>TamKart (ABB)</option><option>BirKart</option><option>ABB Daxili</option><option>BirBank Daxili</option><option>BolKart</option><option>Ukart</option><option>LeoKart</option></select></div>
     <div id="mudWrap" class="hide"><label>Müddət</label><select name="muddet" id="muddet"><option value="—">—</option><option value="2">2 ay</option><option value="3">3 ay</option><option value="6">6 ay</option><option value="9">9 ay</option><option value="12">12 ay</option><option value="18">18 ay</option><option value="24">24 ay</option><option value="35">35 ay</option></select></div>
   </div>
-  <label>Qiymət (₼)</label><input name="qiymet" inputmode="decimal" placeholder="0">
+  <div class="row">
+    <div><label>Qiymət (₼)</label><input name="qiymet" id="qiymet" inputmode="decimal" placeholder="0"></div>
+    <div id="ilkWrap" class="hide"><label>İlkin ödəniş nağd (₼)</label><input name="ilkin" id="ilkin" inputmode="decimal" placeholder="0"></div>
+  </div>
+  <div class="hint" id="h_ilk"></div>
   <label>Qeyd</label>
   <textarea name="qeyd" rows="2"></textarea>
   <label class="sw" style="margin-top:16px;color:var(--ink)"><input type="checkbox" id="borcVar" name="borcvar" value="Bəli"><span class="tr"></span>Müştərinin borcu var</label>
@@ -378,6 +383,7 @@ function setIdMode(m) {
 document.querySelectorAll(".idmode button").forEach((b) => b.addEventListener("click", () => setIdMode(b.dataset.m)));
 async function openIdCam(side) {
   idSide = side; loadCv(); loadZw(); setIdMode(idMode);
+  try { fetch(set.url + "?isit=1", { mode: "no-cors", credentials: "omit" }).catch(() => {}); } catch (e) {}
   $("#idcam").classList.add("on");
   try {
     idStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 2560 }, height: { ideal: 1440 } }, audio: false });
@@ -712,8 +718,22 @@ function fillNom() {
 drawIsc();
 
 // Ödəniş: Nağd olmayanda müddət görünür
-function odChange() { const n = $("#odenis").value === "Nağd"; $("#mudWrap").classList.toggle("hide", n); if (n) $("#muddet").value = "—"; }
+const PESIN = ["Nağd", "Kart (POS terminal)"];
+function odChange() {
+  const n = PESIN.includes($("#odenis").value);
+  $("#mudWrap").classList.toggle("hide", n); $("#ilkWrap").classList.toggle("hide", n);
+  if (n) { $("#muddet").value = "—"; $("#ilkin").value = ""; }
+  ilkCalc();
+}
+const num = (v) => parseFloat(String(v || "").replace(",", "."));
+function ilkCalc() {
+  const q = num($("#qiymet").value), i = num($("#ilkin").value), h = $("#h_ilk");
+  if (isNaN(i) || i <= 0 || $("#ilkWrap").classList.contains("hide")) { h.textContent = ""; return; }
+  if (!isNaN(q) && i >= q) { h.className = "hint bad"; h.textContent = "İlkin ödəniş qiymətdən çox ola bilməz"; return; }
+  h.className = "hint ok"; h.textContent = "Kartla / kreditlə qalan: " + (isNaN(q) ? "—" : +(q - i).toFixed(2) + " ₼");
+}
 $("#odenis").addEventListener("change", odChange);
+$("#qiymet").addEventListener("input", ilkCalc); $("#ilkin").addEventListener("input", ilkCalc);
 
 // Tarixçə
 function renderHist() {
@@ -810,6 +830,7 @@ function waMessage(d) {
   L.push("", "*💳 Ödəniş*", "Növ: " + v("odenis"));
   if (v("muddet") && v("muddet") !== "—") L.push("Müddət: " + v("muddet") + " ay");
   if (v("qiymet")) L.push("Qiymət: " + v("qiymet") + " ₼");
+  if (v("ilkin")) L.push("İlkin ödəniş (nağd): " + v("ilkin") + " ₼");
   if (v("borcvar")) {
     L.push("", "*⚠️ BORC*");
     if (v("odenen")) L.push("Ödədiyi: " + v("odenen") + " ₼");
@@ -894,6 +915,10 @@ function markHist(rec, ok) {
   store.set("tarixce", h.slice(0, 30)); renderHist();
 }
 window.addEventListener("online", flushQueue);
+(window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(() => {
+  loadZw().then((Z) => { try { Z && Z.prepareZXingModule && Z.prepareZXingModule({ fireImmediately: true }); } catch (e) {} });
+  try { fetch(set.url + "?isit=1", { mode: "no-cors", credentials: "omit" }).catch(() => {}); } catch (e) {}
+});
 setTimeout(flushQueue, 1500);
 
 function resetForm() {
@@ -908,11 +933,14 @@ $("#f").addEventListener("submit", (e) => {
   for (const n of ["mehsul", "imei1", "ad"]) { const el = $(`[name=${n}]`); if (!el.value.trim()) { toast("Bu xananı doldur"); el.focus(); return; } }
   if (!checkImei("imei1") || !checkImei("imei2")) { toast("IMEI-ni yoxla"); return; }
   if (nomreEl.value.replace(/\D/g, "").length !== 12) { toast("Müştərinin nömrəsini tam yaz"); nomreEl.focus(); return; }
+  if (num($("#ilkin").value) >= num($("#qiymet").value)) { toast("İlkin ödəniş qiymətdən az olmalıdır"); $("#ilkin").focus(); return; }
   if ($("#borcVar").checked && !$("#borc").value) { toast("Qalan borcu yaz"); $("#borc").focus(); return; }
   if ($("#borcVar").checked && !$("#borctarix").value) { toast("Borcun ödəmə tarixini seç"); $("#borcGoster").click(); return; }
   const data = new FormData(e.target);
   data.set("fin", (data.get("fin") || "").toUpperCase());
   const params = Object.fromEntries(data.entries()); params.acar = set.key;
+  const ilk = num(params.ilkin);
+  if (ilk > 0) { const q = num(params.qiymet); params.qeyd = ("İlkin ödəniş nağd: " + ilk + " ₼" + (!isNaN(q) ? ", qalan " + +(q - ilk).toFixed(2) + " ₼ " + params.odenis : "") + (params.qeyd ? ". " + params.qeyd : "")); }
   if (idPhotos.on) params.vesiqe_on = idPhotos.on.split(",")[1];
   const now = new Date();
   const rec = { id: now.getTime(), ad: data.get("ad"), mehsul: data.get("mehsul"), vaxt: String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0") };
