@@ -170,8 +170,8 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     <div><label>SIM növü</label><select name="sim" id="sim"><option value="">—</option><option>Nano SIM + eSIM</option><option>Yalnız eSIM</option><option>2 nano SIM</option></select></div>
   </div>
   <div class="hint" id="h_sim"></div>
-  <label>IMEI 1</label>
-  <div class="imei"><input name="imei1" id="imei1" inputmode="numeric" maxlength="15" required placeholder="15 rəqəm"><button type="button" class="scan" data-t="imei1" aria-label="Skan">📷</button></div>
+  <label>IMEI 1 / Seriya nömrəsi</label>
+  <div class="imei"><input name="imei1" id="imei1" maxlength="24" required autocapitalize="characters" spellcheck="false" placeholder="IMEI yoxdursa — seriya nömrəsi" style="text-transform:uppercase"><button type="button" class="scan" data-t="imei1" aria-label="Skan">📷</button></div>
   <div class="hint" id="h_imei1"></div>
   <label>IMEI 2 (varsa)</label>
   <div class="imei"><input name="imei2" id="imei2" inputmode="numeric" maxlength="15" placeholder="15 rəqəm"><button type="button" class="scan" data-t="imei2" aria-label="Skan">📷</button></div>
@@ -257,13 +257,19 @@ function luhn(s) {
   return sum % 10 === 0;
 }
 const luhnOk = luhn;
+const isSerial = (v) => /^[A-Z0-9-]{6,24}$/.test(v) && /[A-Z]/.test(v) && /\d/.test(v);
 function checkImei(id) {
-  const v = $("#" + id).value.trim(), h = $("#h_" + id);
+  const v = $("#" + id).value.trim().toUpperCase(), h = $("#h_" + id);
   if (!v) { h.textContent = ""; h.className = "hint"; return true; }
-  if (luhn(v)) { h.textContent = "✓ IMEI düzgündür"; h.className = "hint ok"; return true; }
-  h.textContent = v.length < 15 ? `${v.length}/15 rəqəm` : "✗ Bu IMEI düzgün deyil, yenidən yoxla"; h.className = "hint bad"; return false;
+  if (/^\d+$/.test(v)) {
+    if (luhn(v)) { h.textContent = "✓ IMEI düzgündür"; h.className = "hint ok"; return true; }
+    h.textContent = v.length < 15 ? `${v.length}/15 rəqəm` : "✗ Bu IMEI düzgün deyil, yenidən yoxla"; h.className = "hint bad"; return false;
+  }
+  if (id === "imei1" && isSerial(v)) { h.textContent = "✓ Seriya nömrəsi (IMEI-siz məhsul)"; h.className = "hint ok"; return true; }
+  h.textContent = id === "imei1" ? "✗ IMEI 15 rəqəm, seriya nömrəsi isə hərf+rəqəm olmalıdır" : "✗ IMEI 15 rəqəm olmalıdır"; h.className = "hint bad"; return false;
 }
-["imei1", "imei2"].forEach((id) => $("#" + id).addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, ""); checkImei(id); }));
+$("#imei1").addEventListener("input", (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ""); checkImei("imei1"); });
+$("#imei2").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, ""); checkImei("imei2"); });
 
 // Kamera ilə tək barkod skanı (IMEI)
 let reader = null, target = null;
@@ -282,11 +288,12 @@ async function openCam(t) {
   try {
     await reader.decodeFromConstraints({ video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } } }, "vid", (res) => {
       if (!res) return;
-      const imei = extractImei(res.getText());
+      const txt = res.getText(); let imei = extractImei(txt), kind = "IMEI";
+      if (!imei && target === "imei1") { imei = serialFromCodes([txt]); kind = "Seriya"; }
       if (imei) {
         const el = $("#" + target); el.value = imei; checkImei(target);
         if (navigator.vibrate) navigator.vibrate(80);
-        toast("IMEI oxundu: " + imei);
+        toast(kind + " oxundu: " + imei);
         closeCam();
       }
     });
@@ -344,7 +351,17 @@ function parseBarcodes(list) {
   });
   if (imeis[0]) res.imei1 = imeis[0];
   if (imeis[1]) res.imei2 = imeis[1];
+  res.serial = serialFromCodes(list);
   return res;
+}
+// Seriya nömrəsi: barkodlardan IMEI, EAN, part nömrəsi olmayan hərf+rəqəm kod
+function serialFromCodes(list, hint) {
+  const c = list.map((t) => String(t).toUpperCase().replace(/\s/g, ""))
+    .filter((t) => /^[A-Z0-9-]{6,24}$/.test(t) && /[A-Z]/.test(t) && /\d/.test(t) && !/^1P/.test(t) && !/^[MN][A-Z0-9]{4}[A-Z]{1,3}\/A$/.test(t) && !/^SM-/.test(t) && !/^\d+$/.test(t));
+  if (hint) { const h = hint.toUpperCase(); const m = c.find((t) => t === h || t === "S" + h); if (m) return h; }
+  const s = c.find((t) => /^S[A-Z0-9]{10,12}$/.test(t)); // Apple qutusu: "S" + seriya
+  if (s) return s.slice(1);
+  return c[0] || null;
 }
 
 // ===== Vəsiqə: kamera, avtomatik kəsmə =====
@@ -533,8 +550,10 @@ function parseOcr(raw) {
   scan(text);
   if (imeis[0]) res.imei1 = imeis[0];
   if (imeis[1]) res.imei2 = imeis[1];
-  const BR = /(iPhone|iPad|Galaxy|Redmi|Xiaomi|POCO|Honor|HUAWEI|Pixel|Infinix|TECNO|realme|vivo|OPPO|OnePlus|Nokia|Motorola|moto|Nothing Phone)/i;
-  const ml = lines.find((l) => BR.test(l) && !/IMEI|S\/N|Serial/i.test(l));
+  const sl = lines.find((l) => /serial|s\/n|\bsn\b|seriya/i.test(l));
+  if (sl) { const m = sl.toUpperCase().replace(/.*?(SERIAL\s*(NO\.?|NUMBER)?|S\/N|\bSN\b|SERIYA\s*(N[ÖO]MR[ƏE]SI)?)\s*[:.]?\s*/, "").match(/[A-Z0-9-]{6,24}/); if (m && /\d/.test(m[0]) && /[A-Z]/.test(m[0])) res.serial = m[0]; }
+  const BR = /(iPhone|iPad|MacBook|iMac|Mac mini|AirPods|Apple Watch|Apple TV|HomePod|AirTag|Galaxy|Redmi|Xiaomi|POCO|Honor|HUAWEI|Pixel|Infinix|TECNO|realme|vivo|OPPO|OnePlus|Nokia|Motorola|moto|Nothing Phone|PlayStation|Xbox|Nintendo|Meta Quest|Dyson|JBL|Marshall|Sony|Garmin|Amazfit|Lenovo|ASUS|Acer|Dell|HP |Samsung)/i;
+  const ml = lines.find((l) => BR.test(l) && !/IMEI|S\/N|Serial|Designed by|Assembled|©/i.test(l));
   if (ml) {
     let m = ml.slice(ml.search(BR)).replace(/\s+/g, " ").trim();
     m = m.replace(/\b(Model|Модель)\b.*$/i, "").trim();
@@ -587,13 +606,14 @@ function parseOcr(raw) {
 const REGION = { LL: "ABŞ", J: "Yaponiya", C: "Kanada", VC: "Kanada", CL: "Kanada", AE: "BƏƏ / Körfəz", AB: "Körfəz ölkələri", AH: "Körfəz ölkələri", CH: "Çin", ZA: "Sinqapur", ZP: "Honkonq", HN: "Hindistan", B: "Böyük Britaniya", ZD: "Avropa", QL: "Avropa", QN: "Avropa", RU: "Rusiya", TU: "Türkiyə", KH: "Koreya", X: "Avstraliya", LZ: "Latın Amerikası", AA: "Asiya" };
 const ESIM_ONLY_17 = ["J", "C", "VC", "CL", "AE", "AB", "AH"];
 function simFor(kod, mehsul) {
+  if (!/iPhone/i.test(mehsul || "")) return null; // SIM yalnız iPhone üçün təyin olunur
   const m = /([A-Z]{1,3})\/A\b/.exec(kod || ""); if (!m) return null;
   const rc = m[1].slice(-2) in REGION ? m[1].slice(-2) : m[1].slice(-1) in REGION ? m[1].slice(-1) : m[1];
   const reg = REGION[rc] || REGION[m[1]] || null;
   const iph = /iPhone\s*(\d{2})\s*(Pro|Air|Duo)?/i.exec(mehsul || "");
   const gen = iph ? +iph[1] : 0, proAir = iph && iph[2];
   let sim = "Nano SIM + eSIM";
-  if (/Air/i.test(mehsul || "")) sim = "Yalnız eSIM";
+  if (/iPhone\s*(\d+\s*)?Air/i.test(mehsul || "")) sim = "Yalnız eSIM";
   else if (rc === "LL" && gen >= 14) sim = "Yalnız eSIM";
   else if (ESIM_ONLY_17.includes(rc) && gen >= 17 && proAir) sim = "Yalnız eSIM";
   else if (rc === "CH") sim = "2 nano SIM";
@@ -638,6 +658,7 @@ async function readPhoto() {
   const f = ocr.t ? parseOcr(ocr.t) : {};
   // barkod daha dəqiqdir: IMEI və part nömrəsi əvvəlcə barkoddan
   if (bc.imei1) { f.imei1 = bc.imei1; f.imei2 = bc.imei2 || (f.imei2 !== bc.imei1 ? f.imei2 : undefined); }
+  if (!f.imei1) { const sr = serialFromCodes(bcList, f.serial) || f.serial; if (sr) { f.imei1 = sr; f.isSerial = true; } }
   const part = bc.part || f.part, sm = bc.sm || f.sm;
   const kod = [part, f.anum, sm].filter(Boolean).join(" · ");
   if (kod) f.modelkod = kod;
@@ -649,7 +670,7 @@ async function readPhoto() {
   });
   ["imei1", "imei2"].forEach(checkImei); updateSim();
   if (sm && /\/DS\b/.test(sm)) $("#sim").value = "2 nano SIM";
-  const names = { modelkod: "model kodu", mehsul: "model", imei1: "IMEI 1", imei2: "IMEI 2", ad: "ad", fin: "FİN" };
+  const names = { modelkod: "model kodu", mehsul: "model", imei1: f.isSerial ? "seriya nömrəsi" : "IMEI 1", imei2: "IMEI 2", ad: "ad", fin: "FİN" };
   const miss = ["mehsul", "imei1", "ad", "fin"].filter((k) => !$(map[k]).value.trim()).map((k) => names[k]);
   if (filled.length) {
     ocrMsg(miss.length ? "bad" : "ok", (miss.length ? "⚠️ " : "✓ ") + "Doldu: " + filled.map((k) => names[k]).join(", ") + (miss.length ? ". Əllə yaz: " + miss.join(", ") : " — sarı xanaları yoxla") + (ocr.err ? " (yazılar oxunmadı: " + ocr.err + ")" : "") + (miss.length ? '<button type="button">Yenidən oxu</button>' : ""));
@@ -825,7 +846,7 @@ function waMessage(d) {
   L.push("", "*📱 Məhsul*", "Model: " + v("mehsul"));
   if (v("modelkod")) L.push("Model kodu: " + AZ_UP(v("modelkod")));
   if (v("sim")) L.push("SIM: " + v("sim"));
-  L.push("IMEI 1: " + v("imei1"));
+  L.push((/^\d{15}$/.test(v("imei1")) ? "IMEI 1: " : "Seriya: ") + v("imei1"));
   if (v("imei2")) L.push("IMEI 2: " + v("imei2"));
   L.push("", "*💳 Ödəniş*", "Növ: " + v("odenis"));
   if (v("muddet") && v("muddet") !== "—") L.push("Müddət: " + v("muddet") + " ay");
@@ -931,13 +952,13 @@ $("#f").addEventListener("submit", (e) => {
   e.preventDefault();
   if (!$("#satSec").value) { toast("Yuxarıdan satıcını seç"); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   for (const n of ["mehsul", "imei1", "ad"]) { const el = $(`[name=${n}]`); if (!el.value.trim()) { toast("Bu xananı doldur"); el.focus(); return; } }
-  if (!checkImei("imei1") || !checkImei("imei2")) { toast("IMEI-ni yoxla"); return; }
+  if (!checkImei("imei1") || !checkImei("imei2")) { toast("IMEI / seriya nömrəsini yoxla"); return; }
   if (nomreEl.value.replace(/\D/g, "").length !== 12) { toast("Müştərinin nömrəsini tam yaz"); nomreEl.focus(); return; }
   if (num($("#ilkin").value) >= num($("#qiymet").value)) { toast("İlkin ödəniş qiymətdən az olmalıdır"); $("#ilkin").focus(); return; }
   if ($("#borcVar").checked && !$("#borc").value) { toast("Qalan borcu yaz"); $("#borc").focus(); return; }
   if ($("#borcVar").checked && !$("#borctarix").value) { toast("Borcun ödəmə tarixini seç"); $("#borcGoster").click(); return; }
   const data = new FormData(e.target);
-  data.set("fin", (data.get("fin") || "").toUpperCase());
+  data.set("fin", (data.get("fin") || "").toUpperCase()); data.set("imei1", (data.get("imei1") || "").toUpperCase());
   const params = Object.fromEntries(data.entries()); params.acar = set.key;
   const ilk = num(params.ilkin);
   if (ilk > 0) { const q = num(params.qiymet); params.qeyd = ("İlkin ödəniş nağd: " + ilk + " ₼" + (!isNaN(q) ? ", qalan " + +(q - ilk).toFixed(2) + " ₼ " + params.odenis : "") + (params.qeyd ? ". " + params.qeyd : "")); }
