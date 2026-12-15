@@ -133,7 +133,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     <div class="logo"><div class="w">W</div><div>telecom <small>· satış</small><div class="dots"><i style="background:#2E6BF0"></i><i style="background:#F04438"></i><i style="background:#F79009"></i><i style="background:#12B76A"></i><i style="background:#7A5AF8"></i></div></div></div>
     <button class="gear" id="gearBtn" type="button" aria-label="Ayarlar">⚙</button>
   </div>
-  <div class="slabel">Satıcı <span style="float:right;opacity:.7;text-transform:none;letter-spacing:0">v 15.12 · seriya</span></div>
+  <div class="slabel">Satıcı <span style="float:right;opacity:.7;text-transform:none;letter-spacing:0">v 15.12 · seriya 2</span></div>
   <div class="sellers" id="sellers"></div>
 </header>
 
@@ -257,7 +257,7 @@ function luhn(s) {
   return sum % 10 === 0;
 }
 const luhnOk = luhn;
-const isSerial = (v) => /^[A-Z0-9-]{6,24}$/.test(v) && /[A-Z]/.test(v) && /\d/.test(v);
+const isSerial = (v) => /^[A-Z0-9-]{6,24}$/.test(v) && /[A-Z]/.test(v) && (/\d/.test(v) || v.length >= 8); // yeni Apple seriyaları yalnız hərfdən ola bilər
 function checkImei(id) {
   const v = $("#" + id).value.trim().toUpperCase(), h = $("#h_" + id);
   if (!v) { h.textContent = ""; h.className = "hint"; return true; }
@@ -334,10 +334,17 @@ function loadZw() {
 async function readBarcodesFrom(canvas) {
   try {
     const Z = await loadZw(); if (!Z) return [];
-    const ctx = canvas.getContext("2d");
-    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const r = await Z.readBarcodes(img, { formats: ["Code128", "Code39", "EAN-13", "DataMatrix", "QRCode"], tryHarder: true, tryRotate: true, maxNumberOfSymbols: 12 });
-    return (r || []).filter((x) => x.isValid !== false).map((x) => String(x.text || "").trim()).filter(Boolean);
+    const opt = { formats: ["Code128", "Code39", "EAN-13", "UPC-A", "DataMatrix", "QRCode"], tryHarder: true, tryRotate: true, maxNumberOfSymbols: 12 };
+    const read = async (cv) => ((await Z.readBarcodes(cv.getContext("2d").getImageData(0, 0, cv.width, cv.height), opt)) || []).filter((x) => x.isValid !== false).map((x) => String(x.text || "").trim()).filter(Boolean);
+    const out = await read(canvas);
+    // nazik barkodlar (seriya) adi ölçüdə oxunmur — şəkli böyüdüb yenidən oxuyuruq
+    const k = Math.min(2.2, Math.sqrt(15e6 / (canvas.width * canvas.height))); // iPhone canvas limiti ~16 MP
+    if (k > 1.2) {
+      const big = document.createElement("canvas"); big.width = Math.round(canvas.width * k); big.height = Math.round(canvas.height * k);
+      const bx = big.getContext("2d"); bx.imageSmoothingQuality = "high"; bx.drawImage(canvas, 0, 0, big.width, big.height);
+      (await read(big)).forEach((t) => { if (!out.includes(t)) out.push(t); });
+    }
+    return out;
   } catch (e) { return []; }
 }
 function parseBarcodes(list) {
@@ -357,7 +364,7 @@ function parseBarcodes(list) {
 // Seriya nömrəsi: barkodlardan IMEI, EAN, part nömrəsi olmayan hərf+rəqəm kod
 function serialFromCodes(list, hint) {
   const c = list.map((t) => String(t).toUpperCase().replace(/\s/g, ""))
-    .filter((t) => /^[A-Z0-9-]{6,24}$/.test(t) && /[A-Z]/.test(t) && /\d/.test(t) && !/^1P/.test(t) && !/^[MN][A-Z0-9]{4}[A-Z]{1,3}\/A$/.test(t) && !/^SM-/.test(t) && !/^\d+$/.test(t));
+    .filter((t) => /^[A-Z0-9-]{8,24}$/.test(t) && /[A-Z]/.test(t) && (/\d/.test(t) || /^S[A-Z]{9,13}$/.test(t)) && !/^1P/.test(t) && !/^[MN][A-Z0-9]{4}[A-Z]{1,3}\/A$/.test(t) && !/^SM-/.test(t) && !/^\d+$/.test(t));
   if (hint) { const h = hint.toUpperCase(); const m = c.find((t) => t === h || t === "S" + h); if (m) return h; }
   const s = c.find((t) => /^S[A-Z0-9]{10,12}$/.test(t)); // Apple qutusu: "S" + seriya
   if (s) return s.slice(1);
@@ -551,7 +558,7 @@ function parseOcr(raw) {
   if (imeis[0]) res.imei1 = imeis[0];
   if (imeis[1]) res.imei2 = imeis[1];
   const sl = lines.find((l) => /serial|s\/n|\bsn\b|seriya/i.test(l));
-  if (sl) { const m = sl.toUpperCase().replace(/.*?(SERIAL\s*(NO\.?|NUMBER)?|S\/N|\bSN\b|SERIYA\s*(N[ÖO]MR[ƏE]SI)?)\s*[:.]?\s*/, "").match(/[A-Z0-9-]{6,24}/); if (m && /\d/.test(m[0]) && /[A-Z]/.test(m[0])) res.serial = m[0]; }
+  if (sl) { const m = sl.toUpperCase().replace(/.*?(SERIAL\s*(NO\.?|NUMBER)?|S\/N|\bSN\b|SERIYA\s*(N[ÖO]MR[ƏE]SI)?)\s*[:.]?\s*/, "").match(/[A-Z0-9-]{6,24}/); if (m && /[A-Z]/.test(m[0]) && (/\d/.test(m[0]) || m[0].length >= 8)) res.serial = m[0]; }
   const BR = /(iPhone|iPad|MacBook|iMac|Mac mini|AirPods|Apple Watch|Apple TV|HomePod|AirTag|Galaxy|Redmi|Xiaomi|POCO|Honor|HUAWEI|Pixel|Infinix|TECNO|realme|vivo|OPPO|OnePlus|Nokia|Motorola|moto|Nothing Phone|PlayStation|Xbox|Nintendo|Meta Quest|Dyson|JBL|Marshall|Sony|Garmin|Amazfit|Lenovo|ASUS|Acer|Dell|HP |Samsung)/i;
   const ml = lines.find((l) => BR.test(l) && !/IMEI|S\/N|Serial|Designed by|Assembled|©/i.test(l));
   if (ml) {
@@ -599,7 +606,7 @@ function parseOcr(raw) {
   };
   const sur = valueAfter(/soyad|surname/i);
   const giv = valueAfter(/^(?!.*(soyad|surname|ata|patronym)).*(\bad[ıi]\b|given)/i);
-  if (giv || sur) res.ad = titleAz([giv, sur].filter(Boolean).join(" ").trim());
+  if (giv || sur) res.ad = titleAz([giv, sur].filter(Boolean).join(" ").trim().replace(/I/g, "İ"));
   return res;
 }
 
