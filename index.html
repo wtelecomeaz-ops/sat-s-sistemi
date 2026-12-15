@@ -133,7 +133,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     <div class="logo"><div class="w">W</div><div>telecom <small>· satış</small><div class="dots"><i style="background:#2E6BF0"></i><i style="background:#F04438"></i><i style="background:#F79009"></i><i style="background:#12B76A"></i><i style="background:#7A5AF8"></i></div></div></div>
     <button class="gear" id="gearBtn" type="button" aria-label="Ayarlar">⚙</button>
   </div>
-  <div class="slabel">Satıcı <span style="float:right;opacity:.7;text-transform:none;letter-spacing:0">v 15.12 · 3</span></div>
+  <div class="slabel">Satıcı <span style="float:right;opacity:.7;text-transform:none;letter-spacing:0">v 15.12 · 4</span></div>
   <div class="sellers" id="sellers"></div>
 </header>
 
@@ -235,7 +235,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 <div id="share"><div class="sbox">
   <div class="ptitle" style="color:var(--ink)">✓ Cədvələ yazıldı</div>
   <img id="shareImg" alt="">
-  <div class="pnote" style="color:var(--mute)">Şəkil və altında bütün məlumat bir şəkil kimi WhatsApp-a gedəcək.</div>
+  <div class="pnote" style="color:var(--mute)">Şəkil və məlumat mətni WhatsApp-a gedəcək. Mətn həm də kopyalandı.</div>
   <button type="button" class="wabtn" id="shareGo">WhatsApp-a göndər</button>
   <button type="button" class="later" id="shareNo">Göndərmə</button>
 </div></div>
@@ -905,11 +905,12 @@ function dataUrlToFile(u, name) {
 }
 function copyText(t) { try { navigator.clipboard && navigator.clipboard.writeText(t).catch(() => {}); } catch (e) {} }
 // Paylaşım pəncərəsini dərhal açır (düymə basılan anda). Alınmasa, ikinci düymə ilə təklif edir.
-function shareNow(img) {
+function shareNow(img, text) {
   const file = dataUrlToFile(img, "satis.jpg");
   if (!(navigator.canShare && navigator.canShare({ files: [file] }))) return false;
-  pendingShare = { file, img };
-  navigator.share({ files: [file] }).then(() => closeShare(), (e) => {
+  pendingShare = { file, img, text };
+  copyText(text);
+  navigator.share({ files: [file], text }).then(() => closeShare(), (e) => {
     if (e && e.name === "AbortError") { showShareBox(); return; }
     showShareBox();
   });
@@ -918,8 +919,8 @@ function shareNow(img) {
 function showShareBox() { if (!pendingShare) return; $("#shareImg").src = pendingShare.img; $("#share").classList.add("on"); }
 async function shareAgain() {
   if (!pendingShare) return;
-  const { file } = pendingShare;
-  try { await navigator.share({ files: [file] }); closeShare(); }
+  const { file, text } = pendingShare; copyText(text);
+  try { await navigator.share({ files: [file], text }); closeShare(); }
   catch (e) { if (e && e.name === "AbortError") return; toast("Şəkil paylaşılmadı"); closeShare(); }
 }
 function closeShare() { pendingShare = null; $("#share").classList.remove("on"); }
@@ -983,7 +984,7 @@ $("#f").addEventListener("submit", (e) => {
   const msg = waMessage(data);
   // 1) WhatsApp — elə bu toxunuşda açılır
   let waLater = false;
-  if (set.waOn && idPhotos.on && !shareNow(composeCard(msg))) toast("Bu brauzer şəkli WhatsApp-a göndərə bilmir", 4000);
+  if (set.waOn && idPhotos.on && !shareNow(idPhotos.on, msg)) toast("Bu brauzer şəkli WhatsApp-a göndərə bilmir", 4000);
   // 2) Cədvəl — arxa planda; internet yoxdursa növbəyə düşür
   const btn = $("#sub"); btn.disabled = true;
   postSheet(params).then(() => { markHist(rec, true); toast("✓ Cədvələ yazıldı"); }, () => { queueAdd(params, rec); markHist(rec, false); toast("İnternet yoxdur — satış növbədə saxlandı, sonra özü göndəriləcək", 4500); })
