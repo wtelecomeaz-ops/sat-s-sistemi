@@ -61,6 +61,10 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .pill.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .pills.sm .pill{padding:9px 0;min-width:48px;text-align:center}
 .hide{display:none!important}
+.seg{display:flex;background:#EEF2F8;border-radius:14px;padding:4px;gap:4px;margin-top:8px}
+.seg button{flex:1;border:0;background:none;border-radius:11px;padding:10px;font:inherit;font-weight:700;font-size:15px;color:var(--mute)}
+.seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(14,22,38,.15)}
+.used{margin-top:10px;padding:12px;border-radius:16px;background:#FFF8EC;border:1.5px solid #FEDF89}
 /* borc */
 .sw{display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px}
 .sw input{display:none}
@@ -133,7 +137,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     <div class="logo"><div class="w">W</div><div>telecom <small>· satış</small><div class="dots"><i style="background:#2E6BF0"></i><i style="background:#F04438"></i><i style="background:#F79009"></i><i style="background:#12B76A"></i><i style="background:#7A5AF8"></i></div></div></div>
     <button class="gear" id="gearBtn" type="button" aria-label="Ayarlar">⚙</button>
   </div>
-  <div class="slabel">Satıcı <span style="float:right;opacity:.7;text-transform:none;letter-spacing:0">v 15.12 · 4</span></div>
+  <div class="slabel">Satıcı <span style="float:right;opacity:.7;text-transform:none;letter-spacing:0">v 15.12 · 5</span></div>
   <div class="sellers" id="sellers"></div>
 </header>
 
@@ -163,6 +167,16 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 
 <div class="card">
   <div class="ch"><b>2</b><h2>Məhsul</h2></div>
+  <input type="hidden" name="veziyyet" id="veziyyet" value="Yeni">
+  <div class="seg" id="vezSeg"><button type="button" data-v="Yeni" class="on">Yeni</button><button type="button" data-v="İkinci əl">İkinci əl</button></div>
+  <div class="used hide" id="usedBox">
+    <label style="margin-top:0">iPhone modeli</label>
+    <select id="u_model"><option value="">Seç...</option></select>
+    <div class="row">
+      <div><label>Yaddaş</label><select id="u_gb"><option value="">—</option></select></div>
+      <div><label>Pil</label><select id="u_pil" name="pil"><option value="">—</option></select></div>
+    </div>
+  </div>
   <label>Məhsulun adı</label>
   <input name="mehsul" required placeholder="iPhone 17 Pro Max 256GB">
   <div class="row">
@@ -191,9 +205,10 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 <div class="card">
   <div class="ch"><b>4</b><h2>Ödəniş</h2></div>
   <div class="row">
-    <div style="flex:1.6"><label>Ödəniş növü</label><select name="odenis" id="odenis"><option>Nağd</option><option>Kart (POS terminal)</option><option>TamKart (ABB)</option><option>BirKart</option><option>ABB Daxili</option><option>BirBank Daxili</option><option>BolKart</option><option>Ukart</option><option>LeoKart</option></select></div>
+    <div style="flex:1.6"><label>Ödəniş növü</label><select name="odenis" id="odenis"><option>Nağd</option><option>Kart (POS terminal)</option><option>Köçürmə</option><option>Karta atdı</option><option>TamKart (ABB)</option><option>BirKart</option><option>ABB Daxili</option><option>BirBank Daxili</option><option>BolKart</option><option>Ukart</option><option>LeoKart</option></select></div>
     <div id="mudWrap" class="hide"><label>Müddət</label><select name="muddet" id="muddet"><option value="—">—</option><option value="2">2 ay</option><option value="3">3 ay</option><option value="6">6 ay</option><option value="9">9 ay</option><option value="12">12 ay</option><option value="18">18 ay</option><option value="24">24 ay</option><option value="35">35 ay</option></select></div>
   </div>
+  <div id="kartWrap" class="hide"><label>Kimin kartına atdı?</label><input name="kartsahibi" id="kartsahibi" list="kartList" placeholder="Kart sahibinin adı"><datalist id="kartList"></datalist></div>
   <div class="row">
     <div><label>Qiymət (₼)</label><input name="qiymet" id="qiymet" inputmode="decimal" placeholder="0"></div>
     <div id="ilkWrap" class="hide"><label>İlkin ödəniş nağd (₼)</label><input name="ilkin" id="ilkin" inputmode="decimal" placeholder="0"></div>
@@ -684,7 +699,7 @@ async function readPhoto(fresh) {
   if (!f.imei1) { if (o.imei1) { f.imei1 = o.imei1; f.imei2 = o.imei2; } else { const sr = serialFromCodes(bcList, o.serial) || o.serial; if (sr) { f.imei1 = sr; f.isSerial = true; } } }
   const kod = [bc.part || o.part, o.anum, bc.sm || o.sm].filter(Boolean).join(" · ");
   if (kod) f.modelkod = kod;
-  ["mehsul", "ad", "fin"].forEach((k) => { if (o[k]) f[k] = o[k]; });
+  ["mehsul", "ad", "fin"].forEach((k) => { if (o[k] && !(k === "mehsul" && $("#veziyyet").value === "İkinci əl" && $("#u_model").value)) f[k] = o[k]; });
   fillFields(f).forEach((k) => filled.add(k));
   const sm = bc.sm || o.sm; if (sm && /\/DS\b/.test(sm)) $("#sim").value = "2 nano SIM";
   const names = { modelkod: "model kodu", mehsul: "model", imei1: /^\d{15}$/.test($("#imei1").value) ? "IMEI 1" : "seriya", imei2: "IMEI 2", ad: "ad", fin: "FİN" };
@@ -754,9 +769,10 @@ function fillNom() {
 drawIsc();
 
 // Ödəniş: Nağd olmayanda müddət görünür
-const PESIN = ["Nağd", "Kart (POS terminal)"];
+const PESIN = ["Nağd", "Kart (POS terminal)", "Köçürmə", "Karta atdı"];
 function odChange() {
-  const n = PESIN.includes($("#odenis").value);
+  const n = PESIN.includes($("#odenis").value), ka = $("#odenis").value === "Karta atdı";
+  $("#kartWrap").classList.toggle("hide", !ka); $("#kartsahibi").required = ka; if (!ka) $("#kartsahibi").value = "";
   $("#mudWrap").classList.toggle("hide", n); $("#ilkWrap").classList.toggle("hide", n);
   if (n) { $("#muddet").value = "—"; $("#ilkin").value = ""; }
   ilkCalc();
@@ -770,6 +786,54 @@ function ilkCalc() {
 }
 $("#odenis").addEventListener("change", odChange);
 $("#qiymet").addEventListener("input", ilkCalc); $("#ilkin").addEventListener("input", ilkCalc);
+
+// Kart sahibi üçün təklif siyahısı: işçilər
+ISCILER.forEach((x) => { const o = document.createElement("option"); o.value = x.ad; $("#kartList").append(o); });
+
+// ===== İkinci əl iPhone: model, yaddaş, pil =====
+const IPHONES = [
+  ["iPhone 6s", "16,32,64,128"], ["iPhone 6s Plus", "16,32,64,128"], ["iPhone 7", "32,128,256"], ["iPhone 7 Plus", "32,128,256"],
+  ["iPhone 8", "64,128,256"], ["iPhone 8 Plus", "64,128,256"], ["iPhone X", "64,256"], ["iPhone XR", "64,128,256"],
+  ["iPhone XS", "64,256,512"], ["iPhone XS Max", "64,256,512"], ["iPhone 11", "64,128,256"], ["iPhone 11 Pro", "64,256,512"],
+  ["iPhone 11 Pro Max", "64,256,512"], ["iPhone SE (2020)", "64,128,256"], ["iPhone 12 mini", "64,128,256"], ["iPhone 12", "64,128,256"],
+  ["iPhone 12 Pro", "128,256,512"], ["iPhone 12 Pro Max", "128,256,512"], ["iPhone 13 mini", "128,256,512"], ["iPhone 13", "128,256,512"],
+  ["iPhone 13 Pro", "128,256,512,1TB"], ["iPhone 13 Pro Max", "128,256,512,1TB"], ["iPhone SE (2022)", "64,128,256"], ["iPhone 14", "128,256,512"],
+  ["iPhone 14 Plus", "128,256,512"], ["iPhone 14 Pro", "128,256,512,1TB"], ["iPhone 14 Pro Max", "128,256,512,1TB"], ["iPhone 15", "128,256,512"],
+  ["iPhone 15 Plus", "128,256,512"], ["iPhone 15 Pro", "128,256,512,1TB"], ["iPhone 15 Pro Max", "256,512,1TB"], ["iPhone 16e", "128,256,512"],
+  ["iPhone 16", "128,256,512"], ["iPhone 16 Plus", "128,256,512"], ["iPhone 16 Pro", "128,256,512,1TB"], ["iPhone 16 Pro Max", "256,512,1TB"],
+  ["iPhone 17", "256,512"], ["iPhone Air", "256,512,1TB"], ["iPhone 17 Pro", "256,512,1TB"], ["iPhone 17 Pro Max", "256,512,1TB,2TB"],
+];
+(() => {
+  const m = $("#u_model");
+  IPHONES.forEach(([n]) => { const o = document.createElement("option"); o.value = n; o.textContent = n; m.append(o); });
+  const p = $("#u_pil");
+  for (let i = 100; i >= 70; i--) { const o = document.createElement("option"); o.value = i + "%"; o.textContent = i + "%"; p.append(o); }
+  ["70%-dən aşağı", "Pil dəyişdirilib"].forEach((t) => { const o = document.createElement("option"); o.value = t; o.textContent = t; p.append(o); });
+})();
+function usedName() {
+  if ($("#veziyyet").value !== "İkinci əl") return;
+  const m = $("#u_model").value, g = $("#u_gb").value, pil = $("#u_pil").value;
+  if (!m) return;
+  const el = $("[name=mehsul]"); el.classList.remove("auto");
+  el.value = m + (g ? " " + (/TB/.test(g) ? g : g + "GB") : "") + " · İkinci əl" + (pil ? " · Pil " + pil : "");
+  updateSim();
+}
+$("#u_model").addEventListener("change", () => {
+  const it = IPHONES.find((x) => x[0] === $("#u_model").value), g = $("#u_gb"), cur = g.value;
+  g.innerHTML = '<option value="">—</option>';
+  if (it) it[1].split(",").forEach((v) => { const o = document.createElement("option"); o.value = v; o.textContent = /TB/.test(v) ? v : v + " GB"; g.append(o); });
+  if ([...g.options].some((o) => o.value === cur)) g.value = cur;
+  usedName();
+});
+$("#u_gb").addEventListener("change", usedName); $("#u_pil").addEventListener("change", usedName);
+function setVez(v) {
+  $("#veziyyet").value = v;
+  document.querySelectorAll("#vezSeg button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+  $("#usedBox").classList.toggle("hide", v !== "İkinci əl");
+  if (v === "İkinci əl") usedName();
+  else { const el = $("[name=mehsul]"); el.value = el.value.replace(/ · İkinci əl.*$/, ""); }
+}
+document.querySelectorAll("#vezSeg button").forEach((b) => b.addEventListener("click", () => setVez(b.dataset.v)));
 
 // Tarixçə
 function renderHist() {
@@ -863,7 +927,7 @@ function waMessage(d) {
   if (v("sim")) L.push("SIM: " + v("sim"));
   L.push((/^\d{15}$/.test(v("imei1")) ? "IMEI 1: " : "Seriya: ") + v("imei1"));
   if (v("imei2")) L.push("IMEI 2: " + v("imei2"));
-  L.push("", "*💳 Ödəniş*", "Növ: " + v("odenis"));
+  L.push("", "*💳 Ödəniş*", "Növ: " + v("odenis") + (v("kartsahibi") ? " (kart sahibi: " + v("kartsahibi") + ")" : ""));
   if (v("muddet") && v("muddet") !== "—") L.push("Müddət: " + v("muddet") + " ay");
   if (v("qiymet")) L.push("Qiymət: " + v("qiymet") + " ₼");
   if (v("ilkin")) L.push("İlkin ödəniş (nağd): " + v("ilkin") + " ₼");
@@ -959,7 +1023,7 @@ window.addEventListener("online", flushQueue);
 setTimeout(flushQueue, 1500);
 
 function resetForm() {
-  $("#f").reset(); ["imei1", "imei2"].forEach(checkImei); toggleBorc(); setBorcDate(null); drawIsc(); odChange(); nomreEl.value = "+994 "; $("#h_borc").textContent = ""; clearIds(); $("#h_sim").textContent = "";
+  $("#f").reset(); ["imei1", "imei2"].forEach(checkImei); toggleBorc(); setBorcDate(null); drawIsc(); odChange(); setVez("Yeni"); $("#u_gb").innerHTML = '<option value="">—</option>'; nomreEl.value = "+994 "; $("#h_borc").textContent = ""; clearIds(); $("#h_sim").textContent = "";
   document.querySelectorAll(".auto").forEach((x) => x.classList.remove("auto"));
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -976,8 +1040,9 @@ $("#f").addEventListener("submit", (e) => {
   const data = new FormData(e.target);
   data.set("fin", (data.get("fin") || "").toUpperCase()); data.set("imei1", (data.get("imei1") || "").toUpperCase());
   const params = Object.fromEntries(data.entries()); params.acar = set.key;
+  if (params.kartsahibi) params.qeyd = "Karta atdı: " + params.kartsahibi + (params.qeyd ? ". " + params.qeyd : "");
   const ilk = num(params.ilkin);
-  if (ilk > 0) { const q = num(params.qiymet); params.qeyd = ("İlkin ödəniş nağd: " + ilk + " ₼" + (!isNaN(q) ? ", qalan " + +(q - ilk).toFixed(2) + " ₼ " + params.odenis : "") + (params.qeyd ? ". " + params.qeyd : "")); }
+  if (ilk > 0) { const q = num(params.qiymet); params.qeyd = (params.qeyd ? params.qeyd + ". " : "") + ("İlkin ödəniş nağd: " + ilk + " ₼" + (!isNaN(q) ? ", qalan " + +(q - ilk).toFixed(2) + " ₼ " + params.odenis : "") + (params.qeyd ? ". " + params.qeyd : "")); }
   if (idPhotos.on) params.vesiqe_on = idPhotos.on.split(",")[1];
   const now = new Date();
   const rec = { id: now.getTime(), ad: data.get("ad"), mehsul: data.get("mehsul"), vaxt: String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0") };
