@@ -33,6 +33,7 @@ main{padding:0 14px;margin-top:-38px;position:relative}
 label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:12px 0 6px}
 input,select,textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;font:inherit;font-size:16px;background:#F8FAFC;color:var(--ink);-webkit-appearance:none;appearance:none}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);background:#fff;box-shadow:0 0 0 4px rgba(33,96,232,.12)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23647089' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:34px}
 .auto{border-color:var(--amber)!important;background:#FFFAEB!important}
 .row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
 .imei{display:flex;gap:8px}
@@ -188,16 +189,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);bac
 
 <div class="card">
   <div class="ch"><b>4</b><h2>Ödəniş</h2></div>
-  <select name="odenis" id="odenis" class="hide"><option>Nağd</option><option>TamKart (ABB)</option><option>BirKart</option><option>ABB Daxili</option><option>BirBank Daxili</option><option>BolKart</option><option>Ukart</option><option>LeoKart</option></select>
-  <div class="pills" id="odPills"></div>
-  <div id="mudWrap" class="hide">
-    <label>Müddət (ay)</label>
-    <select name="muddet" id="muddet" class="hide"><option>—</option><option>2</option><option>3</option><option>6</option><option>9</option><option>12</option><option>18</option><option>24</option><option>35</option></select>
-    <div class="pills sm" id="mudPills"></div>
-  </div>
   <div class="row">
-    <div><label>Qiymət (₼)</label><input name="qiymet" inputmode="decimal" placeholder="0"></div>
+    <div style="flex:1.6"><label>Ödəniş növü</label><select name="odenis" id="odenis"><option>Nağd</option><option>TamKart (ABB)</option><option>BirKart</option><option>ABB Daxili</option><option>BirBank Daxili</option><option>BolKart</option><option>Ukart</option><option>LeoKart</option></select></div>
+    <div id="mudWrap" class="hide"><label>Müddət</label><select name="muddet" id="muddet"><option value="—">—</option><option value="2">2 ay</option><option value="3">3 ay</option><option value="6">6 ay</option><option value="9">9 ay</option><option value="12">12 ay</option><option value="18">18 ay</option><option value="24">24 ay</option><option value="35">35 ay</option></select></div>
   </div>
+  <label>Qiymət (₼)</label><input name="qiymet" inputmode="decimal" placeholder="0">
   <label>Qeyd</label>
   <textarea name="qeyd" rows="2"></textarea>
   <label class="sw" style="margin-top:16px;color:var(--ink)"><input type="checkbox" id="borcVar" name="borcvar" value="Bəli"><span class="tr"></span>Müştərinin borcu var</label>
@@ -218,7 +214,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);bac
 </div>
 
 <div class="card hist"><div class="ch"><b>🕘</b><h2>Son göndərilənlər</h2></div><div id="hist"><small>Hələ heç nə yoxdur</small></div></div>
-<div class="bar"><button class="submit" id="sub" type="submit">Göndər <small>cədvəl + WhatsApp</small></button></div>
+<div class="bar"><button class="submit" id="sub" type="submit">Göndər <small>cədvəl + şəkil WhatsApp-a</small></button></div>
 </form>
 </main>
 
@@ -234,7 +230,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);bac
 <div id="share"><div class="sbox">
   <div class="ptitle" style="color:var(--ink)">✓ Cədvələ yazıldı</div>
   <img id="shareImg" alt="">
-  <div class="pnote" style="color:var(--mute)">Şəkil və bütün məlumat WhatsApp-a gedəcək. Mətn də kopyalandı — lazım olsa yapışdır.</div>
+  <div class="pnote" style="color:var(--mute)">Yalnız şəkil WhatsApp-a gedəcək.</div>
   <button type="button" class="wabtn" id="shareGo">WhatsApp-a göndər</button>
   <button type="button" class="later" id="shareNo">Göndərmə</button>
 </div></div>
@@ -715,21 +711,9 @@ function fillNom() {
 }
 drawIsc();
 
-// Ödəniş və müddət çipləri
-function pills(selId, boxId, onPick) {
-  const sel = $("#" + selId), box = $("#" + boxId);
-  const draw = () => {
-    box.innerHTML = "";
-    [...sel.options].filter((o) => o.value !== "—").forEach((o) => {
-      const b = document.createElement("button"); b.type = "button"; b.className = "pill" + (o.value === sel.value ? " on" : ""); b.textContent = o.textContent;
-      b.onclick = () => { sel.value = sel.value === o.value && selId === "muddet" ? "—" : o.value; draw(); onPick && onPick(); };
-      box.append(b);
-    });
-  };
-  draw(); return draw;
-}
-const drawMud = pills("muddet", "mudPills");
-const drawOd = pills("odenis", "odPills", () => $("#mudWrap").classList.toggle("hide", $("#odenis").value === "Nağd"));
+// Ödəniş: Nağd olmayanda müddət görünür
+function odChange() { const n = $("#odenis").value === "Nağd"; $("#mudWrap").classList.toggle("hide", n); if (n) $("#muddet").value = "—"; }
+$("#odenis").addEventListener("change", odChange);
 
 // Tarixçə
 function renderHist() {
@@ -864,12 +848,11 @@ function dataUrlToFile(u, name) {
 }
 function copyText(t) { try { navigator.clipboard && navigator.clipboard.writeText(t).catch(() => {}); } catch (e) {} }
 // Paylaşım pəncərəsini dərhal açır (düymə basılan anda). Alınmasa, ikinci düymə ilə təklif edir.
-function shareNow(text, img) {
+function shareNow(img) {
   const file = dataUrlToFile(img, "satis.jpg");
-  if (!(navigator.canShare && navigator.canShare({ files: [file] }))) return false; // şəkil paylaşımı yoxdur — mətn wa.me ilə gedəcək
-  pendingShare = { text, file, img };
-  copyText(text);
-  navigator.share({ files: [file], text }).then(() => closeShare(), (e) => {
+  if (!(navigator.canShare && navigator.canShare({ files: [file] }))) return false;
+  pendingShare = { file, img };
+  navigator.share({ files: [file] }).then(() => closeShare(), (e) => {
     if (e && e.name === "AbortError") { showShareBox(); return; }
     showShareBox();
   });
@@ -878,9 +861,9 @@ function shareNow(text, img) {
 function showShareBox() { if (!pendingShare) return; $("#shareImg").src = pendingShare.img; $("#share").classList.add("on"); }
 async function shareAgain() {
   if (!pendingShare) return;
-  const { text, file } = pendingShare; copyText(text);
-  try { await navigator.share({ files: [file], text }); closeShare(); }
-  catch (e) { if (e && e.name === "AbortError") return; toast("Şəkil paylaşılmadı, yalnız mətn göndərilir"); closeShare(); openWa(text); }
+  const { file } = pendingShare;
+  try { await navigator.share({ files: [file] }); closeShare(); }
+  catch (e) { if (e && e.name === "AbortError") return; toast("Şəkil paylaşılmadı"); closeShare(); }
 }
 function closeShare() { pendingShare = null; $("#share").classList.remove("on"); }
 function openWa(text) {
@@ -914,8 +897,7 @@ window.addEventListener("online", flushQueue);
 setTimeout(flushQueue, 1500);
 
 function resetForm() {
-  $("#f").reset(); ["imei1", "imei2"].forEach(checkImei); toggleBorc(); setBorcDate(null); drawIsc(); drawOd(); drawMud();
-  $("#mudWrap").classList.add("hide"); nomreEl.value = "+994 "; $("#h_borc").textContent = ""; clearIds(); $("#h_sim").textContent = "";
+  $("#f").reset(); ["imei1", "imei2"].forEach(checkImei); toggleBorc(); setBorcDate(null); drawIsc(); odChange(); nomreEl.value = "+994 "; $("#h_borc").textContent = ""; clearIds(); $("#h_sim").textContent = "";
   document.querySelectorAll(".auto").forEach((x) => x.classList.remove("auto"));
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -937,11 +919,11 @@ $("#f").addEventListener("submit", (e) => {
   const msg = waMessage(data);
   // 1) WhatsApp — elə bu toxunuşda açılır
   let waLater = false;
-  if (set.waOn) { if (idPhotos.on) waLater = !shareNow(msg, composeCard(msg)); else waLater = true; }
+  if (set.waOn && idPhotos.on && !shareNow(idPhotos.on)) toast("Bu brauzer şəkli WhatsApp-a göndərə bilmir", 4000);
   // 2) Cədvəl — arxa planda; internet yoxdursa növbəyə düşür
   const btn = $("#sub"); btn.disabled = true;
   postSheet(params).then(() => { markHist(rec, true); toast("✓ Cədvələ yazıldı"); }, () => { queueAdd(params, rec); markHist(rec, false); toast("İnternet yoxdur — satış növbədə saxlandı, sonra özü göndəriləcək", 4500); })
-    .finally(() => { btn.disabled = false; if (waLater) setTimeout(() => openWa(msg), 300); });
+    .finally(() => { btn.disabled = false; });
   resetForm();
 });
 </script>
